@@ -38,9 +38,12 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const StudentAppBar(),
-    body: ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(22),
@@ -166,7 +169,9 @@ class _ProfileViewState extends State<ProfileView> {
             style: TextStyle(color: AppTheme.muted, fontSize: 11),
           ),
         ),
-      ],
+          ],
+        ),
+      ),
     ),
   );
 

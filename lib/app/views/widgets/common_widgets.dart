@@ -64,21 +64,20 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     title: Row(
       children: [
-        const BrandMark(compact: true),
-        const SizedBox(width: 16),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
-            color: const Color(0xFF403477),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.inventory_2_outlined, size: 16, color: Colors.white),
-              SizedBox(width: 7),
-              Text('Barang Temuan', style: TextStyle(color: Colors.white, fontSize: 13)),
-            ],
+        const BrandMark(compact: true, inverse: false),
+        const SizedBox(width: 12),
+        Container(width: 1, height: 23, color: AppTheme.line),
+        const SizedBox(width: 12),
+        const Flexible(
+          child: Text(
+            'Barang temuan',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppTheme.ink,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
           ),
         ),
       ],

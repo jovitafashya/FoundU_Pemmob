@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -24,10 +22,7 @@ class FoundUStorage {
       if (_items.isEmpty) {
         await _seedItems(samplePinPhoto);
       } else if (!_items.containsKey('seed-pin')) {
-        await _items.put(
-          'seed-pin',
-          _samplePin(samplePinPhoto).toMap(),
-        );
+        await _items.put('seed-pin', _samplePin(samplePinPhoto).toMap());
       }
       await _settings.put('demo_seeded', true);
     } else if (!_items.containsKey('seed-pin')) {

@@ -7,13 +7,51 @@ import 'app/routes/app_pages.dart';
 import 'app/routes/app_routes.dart';
 import 'app/theme/app_theme.dart';
 import 'app/services/foundu_storage.dart';
+import 'app/views/startup_view.dart';
 
-/// Menyiapkan plugin dan database sebelum halaman pertama dibangun.
-Future<void> main() async {
+/// Tampilkan layar pembuka selagi plugin dan penyimpanan lokal disiapkan.
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
-  await FoundUStorage.init();
-  runApp(const MyApp());
+  runApp(const FoundUBootstrap());
+}
+
+class FoundUBootstrap extends StatefulWidget {
+  const FoundUBootstrap({super.key});
+
+  @override
+  State<FoundUBootstrap> createState() => _FoundUBootstrapState();
+}
+
+class _FoundUBootstrapState extends State<FoundUBootstrap> {
+  bool _ready = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    setState(() => _error = null);
+    try {
+      await Hive.initFlutter();
+      await FoundUStorage.init();
+      if (mounted) setState(() => _ready = true);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ready) return const MyApp();
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      home: StartupView(error: _error, onRetry: _initialize),
+    );
+  }
 }
 
 /// Widget akar: tema, binding awal, dan route aplikasi.

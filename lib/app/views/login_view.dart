@@ -18,7 +18,6 @@ class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _remember = true;
   bool _obscure = true;
 
   @override
@@ -166,29 +165,15 @@ class _LoginViewState extends State<LoginView> {
                                   : null,
                             ),
                             const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Checkbox(
-                                  value: _remember,
-                                  onChanged: (value) => setState(
-                                    () => _remember = value ?? false,
-                                  ),
-                                  activeColor: AppTheme.purple,
-                                  visualDensity: VisualDensity.compact,
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () => _showInfo(
+                                  'Atur ulang password',
+                                  'Silakan hubungi administrator kampus untuk bantuan mengatur ulang password.',
                                 ),
-                                const Text(
-                                  'Ingat saya',
-                                  style: TextStyle(fontSize: 13),
-                                ),
-                                const Spacer(),
-                                TextButton(
-                                  onPressed: () => _showInfo(
-                                    'Atur ulang password',
-                                    'Silakan hubungi administrator kampus untuk bantuan mengatur ulang password.',
-                                  ),
-                                  child: const Text('Lupa password?'),
-                                ),
-                              ],
+                                child: const Text('Lupa password?'),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             ClipRRect(

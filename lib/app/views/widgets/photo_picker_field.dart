@@ -83,25 +83,23 @@ class _PhotoPickerFieldState extends State<PhotoPickerField> {
             ],
           ),
         ),
-      Row(
-        children: [
-          OutlinedButton.icon(
-            onPressed: _choosePhoto,
-            icon: const Icon(Icons.upload_file_rounded),
-            label: Text(
-              widget.photoBytes == null ? 'Pilih foto dari file' : 'Ganti foto',
-            ),
-          ),
-          if (widget.photoBytes != null) ...[
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: () => widget.onChanged(null),
-              icon: const Icon(Icons.delete_outline_rounded),
-              label: const Text('Hapus'),
-            ),
-          ],
-        ],
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: _choosePhoto,
+          icon: const Icon(Icons.upload_file_rounded),
+          label: Text(widget.photoBytes == null ? 'Pilih foto' : 'Ganti foto'),
+        ),
       ),
+      if (widget.photoBytes != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => widget.onChanged(null),
+            icon: const Icon(Icons.delete_outline_rounded),
+            label: const Text('Hapus foto'),
+          ),
+        ),
       const Text(
         'Foto tersimpan di perangkat bersama data barang.',
         style: TextStyle(color: AppTheme.muted, fontSize: 11),

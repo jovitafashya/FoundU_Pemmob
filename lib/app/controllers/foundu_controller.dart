@@ -98,6 +98,11 @@ class FoundUController extends GetxController {
     refreshData();
   }
 
+  Future<void> deleteItem(String id) async {
+    await FoundUStorage.deleteItem(id);
+    refreshData();
+  }
+
   Future<void> reportItem(FoundItem item, String reason) async {
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     await FoundUStorage.saveReport(id, {

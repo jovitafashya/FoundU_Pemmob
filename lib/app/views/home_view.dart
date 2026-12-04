@@ -26,15 +26,17 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const StudentAppBar(),
-    body: Obx(
-      () => RefreshIndicator(
+    body: Obx(() {
+      final visibleItems = c.filteredItems.toList();
+      return RefreshIndicator(
         onRefresh: () async => c.refreshData(),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: _pageHeading(context),
-            ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1380),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+            SliverToBoxAdapter(child: _pageHeading(context)),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
@@ -48,7 +50,7 @@ class _HomeViewState extends State<HomeView> {
                   children: [
                     const Expanded(child: SectionTitle('Barang tersedia')),
                     Text(
-                      '${c.filteredItems.length} barang',
+                      '${visibleItems.length} barang',
                       style: const TextStyle(
                         color: AppTheme.muted,
                         fontSize: 12,
@@ -58,7 +60,7 @@ class _HomeViewState extends State<HomeView> {
                 ),
               ),
             ),
-            if (c.filteredItems.isEmpty)
+            if (visibleItems.isEmpty)
               const SliverToBoxAdapter(
                 child: EmptyState(
                   title: 'Barang belum ditemukan',
@@ -90,21 +92,23 @@ class _HomeViewState extends State<HomeView> {
                             : .95,
                       ),
                       delegate: SliverChildBuilderDelegate((context, index) {
-                        final item = c.filteredItems[index];
+                        final item = visibleItems[index];
                         return FoundItemCard(
                           item: item,
                           onTap: () =>
                               Get.toNamed(AppRoutes.detail, arguments: item),
                         );
-                      }, childCount: c.filteredItems.length),
+                      }, childCount: visibleItems.length),
                     );
                   },
                 ),
               ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    }),
   );
 
   Widget _pageHeading(BuildContext context) => LayoutBuilder(
@@ -180,13 +184,6 @@ class _HomeViewState extends State<HomeView> {
                     Expanded(child: categoryField),
                     const SizedBox(width: 10),
                     Expanded(child: statusField),
-                    const SizedBox(width: 10),
-                    FilledButton.icon(
-                      onPressed: () =>
-                          c.showMessage('Filter barang telah diperbarui.'),
-                      icon: const Icon(Icons.filter_alt_outlined, size: 18),
-                      label: const Text('Filter'),
-                    ),
                   ],
                 )
               : Column(

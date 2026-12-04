@@ -19,7 +19,7 @@ class AdminCatalogView extends GetView<FoundUController> {
           subtitle: initialTab == 0
               ? 'Kelola kategori barang temuan.'
               : 'Kelola lokasi pengambilan barang temuan.',
-            accentUnderline: true,
+          accentUnderline: true,
         ),
       ),
       Expanded(child: _CatalogList(isCategory: initialTab == 0)),
@@ -33,9 +33,12 @@ class _CatalogList extends GetView<FoundUController> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    final categories = controller.categories.toList();
+    final locations = controller.locations.toList();
+    final items = controller.items.toList();
     final values = isCategory
-        ? controller.categories
-        : controller.locations.map((point) => point.name).toList();
+        ? categories
+        : locations.map((point) => point.name).toList();
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 700;
@@ -74,10 +77,8 @@ class _CatalogList extends GetView<FoundUController> {
                     rows: List.generate(values.length, (index) {
                       final value = values[index];
                       final relatedCount = isCategory
-                          ? controller.items
-                                .where((item) => item.category == value)
-                                .length
-                          : controller.items
+                          ? items.where((item) => item.category == value).length
+                          : items
                                 .where((item) => item.pickupPoint == value)
                                 .length;
                       return DataRow(
@@ -92,7 +93,7 @@ class _CatalogList extends GetView<FoundUController> {
                             ),
                           ),
                           if (!isCategory)
-                            DataCell(Text(controller.locations[index].address)),
+                            DataCell(Text(locations[index].address)),
                           DataCell(
                             Chip(
                               label: Text('$relatedCount barang'),
@@ -135,12 +136,8 @@ class _CatalogList extends GetView<FoundUController> {
               ...List.generate(values.length, (index) {
                 final value = values[index];
                 final relatedCount = isCategory
-                    ? controller.items
-                          .where((item) => item.category == value)
-                          .length
-                    : controller.items
-                          .where((item) => item.pickupPoint == value)
-                          .length;
+                    ? items.where((item) => item.category == value).length
+                    : items.where((item) => item.pickupPoint == value).length;
                 return Card(
                   child: ListTile(
                     leading: CircleAvatar(
@@ -160,7 +157,7 @@ class _CatalogList extends GetView<FoundUController> {
                     subtitle: Text(
                       isCategory
                           ? '$relatedCount barang terkait'
-                          : '${controller.locations[index].address} • $relatedCount barang',
+                          : '${locations[index].address} · $relatedCount barang',
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {

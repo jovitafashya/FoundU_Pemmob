@@ -11,152 +11,117 @@ class AdminDashboardView extends GetView<FoundUController> {
   final VoidCallback onSeeAll;
 
   @override
-  Widget build(BuildContext context) => Obx(
-    () => ListView(
-      padding: const EdgeInsets.all(18),
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+    children: [
+      const SectionTitle(
+        'Ringkasan',
+        subtitle: 'Pantau aktivitas dan data barang temuan kampus.',
+      ),
+      const SizedBox(height: 22),
+      _DashboardStats(controller: controller),
+      const SizedBox(height: 30),
+      _RecentItems(controller: controller, onSeeAll: onSeeAll),
+    ],
+  );
+}
+
+class _DashboardStats extends StatelessWidget {
+  const _DashboardStats({required this.controller});
+  final FoundUController controller;
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+    final stats = [
+      _StatData(
+        'Total barang',
+        '${controller.items.length}',
+        Icons.inventory_2_outlined,
+        AppTheme.purple,
+      ),
+      _StatData(
+        'Tersedia',
+        '${controller.availableCount}',
+        Icons.check_circle_outline_rounded,
+        AppTheme.green,
+      ),
+      _StatData(
+        'Terklaim',
+        '${controller.claimedCount}',
+        Icons.task_alt_rounded,
+        AppTheme.amber,
+      ),
+      _StatData(
+        'Laporan aktif',
+        '${controller.pendingReportCount}',
+        Icons.flag_outlined,
+        AppTheme.blue,
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 900
+            ? 4
+            : constraints.maxWidth < 380
+            ? 1
+            : 2;
+        final aspectRatio = columns == 4 ? 2.0 : 1.85;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: stats.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: aspectRatio,
+          ),
+          itemBuilder: (context, index) => _StatCard(stat: stats[index]),
+        );
+      },
+    );
+  });
+}
+
+class _RecentItems extends StatelessWidget {
+  const _RecentItems({required this.controller, required this.onSeeAll});
+  final FoundUController controller;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+    final recent = controller.items.take(5).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(
-          'Admin Dashboard',
-          subtitle: 'Ringkasan data platform FoundU',
-          accentUnderline: true,
-        ),
-        const SizedBox(height: 17),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth > 560 ? 4 : 2;
-            final stats = [
-              _StatData(
-                'Total barang',
-                '${controller.items.length}',
-                Icons.inventory_2_outlined,
-                AppTheme.purple,
-              ),
-              _StatData(
-                'Tersedia',
-                '${controller.availableCount}',
-                Icons.check_circle_outline,
-                AppTheme.green,
-              ),
-              _StatData(
-                'Terklaim',
-                '${controller.claimedCount}',
-                Icons.task_alt_rounded,
-                const Color(0xFFDB8B36),
-              ),
-              const _StatData(
-                'Mahasiswa',
-                '8',
-                Icons.people_outline,
-                Color(0xFF4383C5),
-              ),
-            ];
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: stats.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: columns == 2 ? 1.55 : 1.2,
-              ),
-              itemBuilder: (context, index) => _StatCard(stat: stats[index]),
-            );
-          },
-        ),
-        const SizedBox(height: 22),
         Row(
           children: [
-            const Expanded(child: SectionTitle('Barang terbaru')),
+            const Expanded(
+              child: Text(
+                'Barang terbaru',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.ink,
+                ),
+              ),
+            ),
             TextButton(onPressed: onSeeAll, child: const Text('Lihat semua')),
           ],
         ),
         const SizedBox(height: 10),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            if (controller.items.isEmpty) {
-              return const EmptyState(
-                title: 'Belum ada barang',
-                subtitle: 'Barang yang dilaporkan akan tampil di sini.',
-              );
-            }
-            final recent = controller.items.take(5).toList();
-            if (constraints.maxWidth > 700) {
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    headingTextStyle: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.muted,
-                    ),
-                    columns: const [
-                      DataColumn(label: Text('NAMA')),
-                      DataColumn(label: Text('KATEGORI')),
-                      DataColumn(label: Text('PELAPOR')),
-                      DataColumn(label: Text('STATUS')),
-                      DataColumn(label: Text('TANGGAL')),
-                      DataColumn(label: Text('AKSI')),
-                    ],
-                    rows: recent
-                        .map(
-                          (item) => DataRow(
-                            cells: [
-                              DataCell(
-                                Text(
-                                  item.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              DataCell(Text(item.category)),
-                              DataCell(Text(item.reporter)),
-                              DataCell(StatusBadge(status: item.status)),
-                              DataCell(Text(formatDate(item.foundAt))),
-                              DataCell(
-                                TextButton(
-                                  onPressed: () => showDialog<void>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: Text(item.name),
-                                      content: Text(
-                                        '${item.description}\n\nLokasi: ${item.location}\nTitik pengambilan: ${item.pickupPoint}',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context),
-                                          child: const Text('Tutup'),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  child: const Text('Detail'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
-              );
-            }
-            return Column(
-              children: recent
-                  .map(
-                    (item) => AdminItemTile(item: item, controller: controller),
-                  )
-                  .toList(),
-            );
-          },
-        ),
+        if (recent.isEmpty)
+          const EmptyState(
+            title: 'Belum ada barang',
+            subtitle: 'Barang yang dilaporkan akan tampil di sini.',
+          )
+        else
+          for (final item in recent)
+            AdminItemTile(item: item, controller: controller),
       ],
-    ),
-  );
+    );
+  });
 }
 
 class _StatCard extends StatelessWidget {
@@ -164,48 +129,51 @@ class _StatCard extends StatelessWidget {
   final _StatData stat;
 
   @override
-  Widget build(BuildContext context) => Card(
-    elevation: 2,
-    shadowColor: AppTheme.purple.withValues(alpha: .08),
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppTheme.line),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: stat.color.withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(stat.icon, size: 20, color: stat.color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: stat.color.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(11),
+              Text(
+                stat.value,
+                style: const TextStyle(
+                  fontSize: 23,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.ink,
                 ),
-                child: Icon(stat.icon, size: 18, color: stat.color),
               ),
-              const Spacer(),
-              const Icon(
-                Icons.trending_up_rounded,
-                size: 17,
-                color: AppTheme.green,
+              const SizedBox(height: 4),
+              Text(
+                stat.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, color: AppTheme.muted),
               ),
             ],
           ),
-          Text(
-            stat.value,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              color: AppTheme.ink,
-            ),
-          ),
-          Text(
-            stat.label,
-            style: const TextStyle(fontSize: 11, color: AppTheme.muted),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

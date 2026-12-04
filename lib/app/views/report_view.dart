@@ -108,6 +108,7 @@ class _ReportViewState extends State<ReportView> {
                         const SizedBox(height: 16),
                         _label('Kategori'),
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue:
                               _category != null &&
                                   c.categories.contains(_category)
@@ -119,8 +120,14 @@ class _ReportViewState extends State<ReportView> {
                           ),
                           items: c.categories
                               .map(
-                                (v) =>
-                                    DropdownMenuItem(value: v, child: Text(v)),
+                                (v) => DropdownMenuItem(
+                                  value: v,
+                                  child: Text(
+                                    v,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               )
                               .toList(),
                           onChanged: (v) => setState(() => _category = v),
@@ -143,6 +150,7 @@ class _ReportViewState extends State<ReportView> {
                         const SizedBox(height: 16),
                         _label('Titik pengambilan'),
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue:
                               _location != null &&
                                   c.locations.any(

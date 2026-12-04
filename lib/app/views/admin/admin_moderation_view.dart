@@ -10,8 +10,9 @@ class AdminModerationView extends GetView<FoundUController> {
   const AdminModerationView({super.key});
 
   @override
-  Widget build(BuildContext context) => Obx(
-    () => LayoutBuilder(
+  Widget build(BuildContext context) => Obx(() {
+    final reports = controller.reports.toList();
+    return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 700;
         return ListView(
@@ -23,24 +24,24 @@ class AdminModerationView extends GetView<FoundUController> {
               accentUnderline: true,
             ),
             const SizedBox(height: 14),
-            if (controller.reports.isEmpty && isWide)
+            if (reports.isEmpty && isWide)
               _emptyReportTable()
-            else if (controller.reports.isEmpty)
+            else if (reports.isEmpty)
               const EmptyState(
                 title: 'Belum ada laporan',
                 subtitle: 'Laporan pengguna akan ditampilkan di sini.',
               )
             else if (isWide)
-              _reportTable()
+              _reportTable(reports)
             else
-              ...controller.reports.map(_reportCard),
+              ...reports.map(_reportCard),
           ],
         );
       },
-    ),
-  );
+    );
+  });
 
-  Widget _reportTable() => Card(
+  Widget _reportTable(List<Map> reports) => Card(
     clipBehavior: Clip.antiAlias,
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -57,7 +58,7 @@ class AdminModerationView extends GetView<FoundUController> {
           DataColumn(label: Text('ADMIN')),
           DataColumn(label: Text('TANGGAL')),
         ],
-        rows: controller.reports.asMap().entries.map((entry) {
+        rows: reports.asMap().entries.map((entry) {
           final report = entry.value;
           final handled = report['status'] == 'Dihapus';
           return DataRow(
@@ -116,7 +117,10 @@ class AdminModerationView extends GetView<FoundUController> {
         const SizedBox(
           height: 72,
           child: Center(
-            child: Text('Belum ada laporan', style: TextStyle(color: AppTheme.muted)),
+            child: Text(
+              'Belum ada laporan',
+              style: TextStyle(color: AppTheme.muted),
+            ),
           ),
         ),
       ],
@@ -136,12 +140,20 @@ class AdminModerationView extends GetView<FoundUController> {
               children: [
                 const Icon(Icons.flag_outlined, color: Color(0xFFCC8B16)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(report['name'] as String, style: const TextStyle(fontWeight: FontWeight.w800))),
+                Expanded(
+                  child: Text(
+                    report['name'] as String,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
                 _ModerationStatus(handled: handled),
               ],
             ),
             const SizedBox(height: 8),
-            Text('Alasan: ${report['reason']}', style: const TextStyle(color: AppTheme.muted)),
+            Text(
+              'Alasan: ${report['reason']}',
+              style: const TextStyle(color: AppTheme.muted),
+            ),
             const SizedBox(height: 5),
             Text(
               '${report['admin']} • ${formatDate(DateTime.parse(report['date'] as String))}',
@@ -149,7 +161,10 @@ class AdminModerationView extends GetView<FoundUController> {
             ),
             if (!handled) ...[
               const SizedBox(height: 8),
-              Align(alignment: Alignment.centerRight, child: _actionButton(report, handled)),
+              Align(
+                alignment: Alignment.centerRight,
+                child: _actionButton(report, handled),
+              ),
             ],
           ],
         ),
@@ -158,7 +173,10 @@ class AdminModerationView extends GetView<FoundUController> {
   }
 
   Widget _actionButton(Map report, bool handled) => handled
-      ? const Text('Selesai', style: TextStyle(color: AppTheme.muted, fontSize: 12))
+      ? const Text(
+          'Selesai',
+          style: TextStyle(color: AppTheme.muted, fontSize: 12),
+        )
       : TextButton.icon(
           onPressed: () => controller.moderateReport(report),
           icon: const Icon(Icons.delete_outline_rounded, size: 17),
@@ -169,10 +187,18 @@ class AdminModerationView extends GetView<FoundUController> {
     final confirm = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Moderasi barang'),
-        content: Text('Hapus laporan barang "${report['name']}" dari daftar temuan?'),
+        content: Text(
+          'Hapus laporan barang "${report['name']}" dari daftar temuan?',
+        ),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Get.back(result: true), child: const Text('Hapus barang')),
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text('Hapus barang'),
+          ),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/foundu_controller.dart';
+import '../theme/app_theme.dart';
 import 'admin/admin_catalog_view.dart';
 import 'admin/admin_dashboard_view.dart';
 import 'admin/admin_items_view.dart';
@@ -19,134 +20,184 @@ class _AdminViewState extends State<AdminView> {
   final controller = Get.find<FoundUController>();
   int selectedTab = 1;
 
+  static const _destinations = [
+    (label: 'Barang', icon: Icons.inventory_2_outlined),
+    (label: 'Ringkasan', icon: Icons.space_dashboard_outlined),
+    (label: 'Kategori', icon: Icons.sell_outlined),
+    (label: 'Titik', icon: Icons.location_on_outlined),
+    (label: 'Laporan', icon: Icons.flag_outlined),
+  ];
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      toolbarHeight: 61,
-      titleSpacing: 15,
-      title: Obx(
-        () => Row(
+  Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 1000;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        titleSpacing: 16,
+        title: Row(
           children: [
-            const BrandMark(compact: true),
-            const SizedBox(width: 15),
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _navTab(0, 'Barang Temuan', Icons.inventory_2_outlined),
-                    _navTab(1, 'Dashboard', Icons.dashboard_outlined),
-                    _navTab(2, 'Kategori', Icons.sell_outlined),
-                    _navTab(3, 'Titik Pengambilan', Icons.place_outlined),
-                    _navTab(
-                      4,
-                      'Laporan',
-                      Icons.flag_outlined,
-                      badge: controller.pendingReportCount,
-                    ),
-                  ],
+            const BrandMark(compact: true, inverse: false),
+            if (MediaQuery.sizeOf(context).width >= 360) ...[
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppTheme.lavender,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'ADMIN',
+                  style: TextStyle(
+                    color: AppTheme.purple,
+                    fontSize: 10,
+                    letterSpacing: .7,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          if (isDesktop)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Center(
+                child: Text(
+                  'Administrator',
+                  style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
             ),
-          ],
-        ),
+          IconButton(
+            tooltip: 'Keluar',
+            onPressed: controller.logout,
+            icon: const Icon(Icons.logout_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
-      actions: [
-        PopupMenuButton<String>(
-          tooltip: 'Menu administrator',
-          onSelected: (value) {
-            if (value == 'logout') controller.logout();
-          },
-          itemBuilder: (_) => const [
-            PopupMenuItem(
-              value: 'logout',
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.logout_rounded),
-                title: Text('Keluar'),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final content = Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1320),
+              child: IndexedStack(
+                index: selectedTab,
+                children: [
+                  const AdminItemsView(),
+                  AdminDashboardView(
+                    onSeeAll: () => setState(() => selectedTab = 0),
+                  ),
+                  const AdminCatalogView(initialTab: 0),
+                  const AdminCatalogView(initialTab: 1),
+                  const AdminModerationView(),
+                ],
               ),
             ),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: MediaQuery.sizeOf(context).width > 740
-                ? const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.account_circle_outlined, size: 18),
-                      SizedBox(width: 6),
-                      Text('Administrator', style: TextStyle(fontSize: 12)),
-                      Icon(Icons.arrow_drop_down_rounded),
-                    ],
-                  )
-                : const Icon(Icons.more_vert_rounded),
+          );
+
+          if (constraints.maxWidth >= 1000) {
+            return Row(
+              children: [
+                _AdminSidebar(
+                  selectedTab: selectedTab,
+                  onSelected: (index) => setState(() => selectedTab = index),
+                ),
+                Expanded(child: content),
+              ],
+            );
+          }
+
+          return content;
+        },
+      ),
+      bottomNavigationBar: isDesktop
+          ? null
+          : NavigationBar(
+              selectedIndex: selectedTab,
+              onDestinationSelected: (index) =>
+                  setState(() => selectedTab = index),
+              destinations: [
+                for (var i = 0; i < _destinations.length; i++)
+                  NavigationDestination(
+                    icon: Icon(_destinations[i].icon),
+                    selectedIcon: Icon(_destinations[i].icon),
+                    label: _destinations[i].label,
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+class _AdminSidebar extends StatelessWidget {
+  const _AdminSidebar({required this.selectedTab, required this.onSelected});
+
+  final int selectedTab;
+  final ValueChanged<int> onSelected;
+
+  static const _items = [
+    (label: 'Barang temuan', icon: Icons.inventory_2_outlined),
+    (label: 'Ringkasan', icon: Icons.space_dashboard_outlined),
+    (label: 'Kategori', icon: Icons.sell_outlined),
+    (label: 'Titik pengambilan', icon: Icons.location_on_outlined),
+    (label: 'Laporan', icon: Icons.flag_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 248,
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      border: Border(right: BorderSide(color: AppTheme.line)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(22, 24, 18, 8),
+          child: Text(
+            'PENGELOLAAN',
+            style: TextStyle(
+              color: AppTheme.muted,
+              fontSize: 10,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
-      ],
-    ),
-    body: IndexedStack(
-      index: selectedTab,
-      children: [
-        const AdminItemsView(),
-        AdminDashboardView(onSeeAll: () => setState(() => selectedTab = 0)),
-        const AdminCatalogView(initialTab: 0),
-        const AdminCatalogView(initialTab: 1),
-        const AdminModerationView(),
+        for (var i = 0; i < _items.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                selected: selectedTab == i,
+                selectedTileColor: AppTheme.lavender,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: Icon(
+                  _items[i].icon,
+                  color: selectedTab == i ? AppTheme.purple : AppTheme.muted,
+                ),
+                title: Text(_items[i].label),
+                onTap: () => onSelected(i),
+              ),
+            ),
+          ),
+        const Spacer(),
+        const Divider(height: 1),
+        const Padding(
+          padding: EdgeInsets.all(18),
+          child: Text(
+            'FoundU · Lost & Found Kampus',
+            style: TextStyle(color: AppTheme.muted, fontSize: 11),
+          ),
+        ),
       ],
     ),
   );
-
-  Widget _navTab(int index, String label, IconData icon, {int badge = 0}) =>
-      Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(9),
-          onTap: () => setState(() => selectedTab = index),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(
-              color: selectedTab == index
-                  ? const Color(0xFF403477)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selectedTab == index
-                      ? Colors.white
-                      : const Color(0xFFD4CFF0),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: selectedTab == index
-                        ? Colors.white
-                        : const Color(0xFFD4CFF0),
-                    fontSize: 12,
-                    fontWeight: selectedTab == index
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
-                ),
-                if (badge > 0) ...[
-                  const SizedBox(width: 5),
-                  CircleAvatar(
-                    radius: 8,
-                    backgroundColor: const Color(0xFFE36B76),
-                    child: Text(
-                      '$badge',
-                      style: const TextStyle(color: Colors.white, fontSize: 9),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
 }
