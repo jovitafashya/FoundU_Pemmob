@@ -126,6 +126,25 @@ class FoundUController extends GetxController {
     refreshData();
   }
 
+  /// Hanya akun pelapor yang boleh menandai barangnya telah diambil.
+  Future<bool> claimItem(FoundItem item) async {
+    if (!isAuthenticated.value) {
+      requireAuthentication();
+      return false;
+    }
+    final isReporter =
+        !isAdmin.value &&
+        item.reporterEmail.isNotEmpty &&
+        userEmail.value.trim().toLowerCase() ==
+            item.reporterEmail.trim().toLowerCase();
+    if (!isReporter || item.status == 'Terklaim') {
+      showMessage('Klaim hanya dapat dilakukan oleh akun pelapor barang ini.');
+      return false;
+    }
+    await updateStatus(item, 'Terklaim');
+    return true;
+  }
+
   Future<void> deleteItem(String id) async {
     await FoundUStorage.deleteItem(id);
     refreshData();

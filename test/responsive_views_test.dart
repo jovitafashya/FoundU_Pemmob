@@ -260,6 +260,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final controller = _populatedController();
+    controller.isAuthenticated.value = true;
+    controller.userEmail.value = 'aku@mhs.unsoed.ac.id';
     Get.put<FoundUController>(controller);
 
     await tester.pumpWidget(
@@ -277,9 +279,15 @@ void main() {
     expect(find.text('Informasi barang'), findsOneWidget);
     expect(find.text('Email kampus pelapor'), findsOneWidget);
     expect(find.text('pelapor@mhs.unsoed.ac.id'), findsOneWidget);
+    expect(find.text('Hubungi pelapor lewat email kampus.'), findsOneWidget);
     expect(find.text('Mahasiswa UNSOED'), findsNothing);
     expect(find.text('081234567890'), findsNothing);
     expect(find.text('Laporkan informasi yang tidak sesuai'), findsNothing);
+    expect(
+      find.text('Klaim hanya dapat dilakukan oleh akun pelapor barang ini.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tandai barang sudah diambil'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

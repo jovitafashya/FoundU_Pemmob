@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -202,10 +203,20 @@ class DetailView extends StatelessWidget {
             'Email kampus pelapor',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text(
-            item.reporterEmail.isEmpty
-                ? 'Email belum tersedia'
-                : item.reporterEmail,
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.reporterEmail.isEmpty
+                    ? 'Email belum tersedia'
+                    : item.reporterEmail,
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Hubungi pelapor lewat email kampus.',
+                style: TextStyle(color: AppTheme.muted, fontSize: 12),
+              ),
+            ],
           ),
           onTap: item.reporterEmail.isEmpty
               ? null
@@ -216,25 +227,7 @@ class DetailView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      if (item.status != 'Terklaim')
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: () async {
-              if (!controller.isAuthenticated.value) {
-                controller.requireAuthentication();
-                return;
-              }
-              await controller.updateStatus(item, 'Terklaim');
-              controller.showMessage(
-                'Barang ditandai sebagai terklaim. Hubungi pelapor melalui email kampus untuk pengambilan.',
-              );
-              Get.back();
-            },
-            icon: const Icon(Icons.check_circle_outline_rounded),
-            label: const Text('Ini barang saya · klaim'),
-          ),
-        ),
+      _claimAction(controller, item),
     ],
   );
 
@@ -278,15 +271,64 @@ class DetailView extends StatelessWidget {
   String _time(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}.${date.minute.toString().padLeft(2, '0')} WIB';
 
+  Widget _claimAction(FoundUController controller, FoundItem item) => Obx(() {
+    if (item.status == 'Terklaim') return const SizedBox.shrink();
+    final canClaim =
+        controller.isAuthenticated.value &&
+        !controller.isAdmin.value &&
+        item.reporterEmail.isNotEmpty &&
+        controller.userEmail.value.trim().toLowerCase() ==
+            item.reporterEmail.trim().toLowerCase();
+    if (!canClaim) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: AppTheme.lavender,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Text(
+          'Klaim hanya dapat dilakukan oleh akun pelapor barang ini.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AppTheme.muted, fontSize: 12),
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: () async {
+          final claimed = await controller.claimItem(item);
+          if (claimed) {
+            controller.showMessage(
+              'Barang ditandai sudah diambil. Hubungi pelapor lewat email kampus.',
+            );
+            Get.back();
+          }
+        },
+        icon: const Icon(Icons.check_circle_outline_rounded),
+        label: const Text('Tandai barang sudah diambil'),
+      ),
+    );
+  });
+
   Future<void> _openReporterEmail(
     FoundUController controller,
     FoundItem item,
   ) async {
-    final uri = Uri(
-      scheme: 'mailto',
-      path: item.reporterEmail,
-      queryParameters: {'subject': 'FoundU - ${item.name}'},
-    );
+    final subject = 'FoundU - ${item.name}';
+    final uri = kIsWeb
+        ? Uri.https('mail.google.com', '/mail/', {
+            'view': 'cm',
+            'fs': '1',
+            'to': item.reporterEmail,
+            'su': subject,
+          })
+        : Uri(
+            scheme: 'mailto',
+            path: item.reporterEmail,
+            queryParameters: {'subject': subject},
+          );
     final opened = await launchUrl(uri);
     if (!opened) {
       controller.showMessage('Aplikasi email tidak tersedia di perangkat ini.');
