@@ -94,6 +94,10 @@ class _ProfileViewState extends State<ProfileView> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: () async {
+                        if (!c.isAuthenticated.value) {
+                          c.requireAuthentication();
+                          return;
+                        }
                         if (!_form.currentState!.validate()) return;
                         await c.saveProfile(
                           _name.text,

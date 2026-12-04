@@ -21,6 +21,10 @@ class FoundUController extends GetxController {
   final userEmail = ''.obs;
   final userPhone = ''.obs;
   final isAdmin = false.obs;
+  final isAuthenticated = false.obs;
+  String? _pendingAuthenticatedRoute;
+  Object? _pendingRouteArguments;
+  bool _returnToPreviousRouteAfterSignIn = false;
 
   @override
   void onInit() {
@@ -75,6 +79,10 @@ class FoundUController extends GetxController {
     String pickupAddress = '',
     Uint8List? photoBytes,
   }) async {
+    if (!isAuthenticated.value) {
+      requireAuthentication(route: AppRoutes.report);
+      return;
+    }
     final item = FoundItem(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       name: name.trim(),
@@ -104,6 +112,10 @@ class FoundUController extends GetxController {
   }
 
   Future<void> reportItem(FoundItem item, String reason) async {
+    if (!isAuthenticated.value) {
+      requireAuthentication();
+      return;
+    }
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     await FoundUStorage.saveReport(id, {
       'id': id,
@@ -127,6 +139,10 @@ class FoundUController extends GetxController {
   }
 
   Future<void> saveProfile(String name, String email, String phone) async {
+    if (!isAuthenticated.value) {
+      requireAuthentication(route: AppRoutes.profile);
+      return;
+    }
     userName.value = name.trim();
     userEmail.value = email.trim();
     userPhone.value = phone.trim();
@@ -225,13 +241,47 @@ class FoundUController extends GetxController {
               .join(' ');
     userEmail.value = email;
     isAdmin.value = admin;
+    isAuthenticated.value = true;
     await FoundUStorage.saveProfile(userName.value, email, userPhone.value);
-    Get.offAllNamed(admin ? AppRoutes.admin : AppRoutes.home);
+    if (admin) {
+      _clearPendingRoute();
+      Get.offAllNamed(AppRoutes.admin);
+    } else if (_pendingAuthenticatedRoute != null) {
+      final route = _pendingAuthenticatedRoute!;
+      final arguments = _pendingRouteArguments;
+      _clearPendingRoute();
+      Get.offNamed(route, arguments: arguments);
+    } else if (_returnToPreviousRouteAfterSignIn) {
+      _clearPendingRoute();
+      Get.back();
+    } else {
+      Get.offAllNamed(AppRoutes.home);
+    }
+  }
+
+  /// Buka fitur mahasiswa setelah login, sambil menyimpan tujuan awalnya.
+  void requireAuthentication({String? route, Object? arguments}) {
+    if (isAuthenticated.value) {
+      if (route != null) Get.toNamed(route, arguments: arguments);
+      return;
+    }
+    _pendingAuthenticatedRoute = route;
+    _pendingRouteArguments = arguments;
+    _returnToPreviousRouteAfterSignIn = route == null;
+    Get.toNamed(AppRoutes.login);
+  }
+
+  void _clearPendingRoute() {
+    _pendingAuthenticatedRoute = null;
+    _pendingRouteArguments = null;
+    _returnToPreviousRouteAfterSignIn = false;
   }
 
   void logout() {
     isAdmin.value = false;
-    Get.offAllNamed(AppRoutes.login);
+    isAuthenticated.value = false;
+    _clearPendingRoute();
+    Get.offAllNamed(AppRoutes.home);
   }
 
   void setSearch(String value) => query.value = value;

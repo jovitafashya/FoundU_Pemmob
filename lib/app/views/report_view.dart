@@ -34,6 +34,10 @@ class _ReportViewState extends State<ReportView> {
   }
 
   Future<void> _submit() async {
+    if (!c.isAuthenticated.value) {
+      c.requireAuthentication();
+      return;
+    }
     if (!_key.currentState!.validate()) return;
     await c.addItem(
       name: _name.text,

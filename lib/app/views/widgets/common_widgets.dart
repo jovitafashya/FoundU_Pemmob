@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../controllers/foundu_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 
@@ -99,7 +100,9 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
       if (showProfileAction)
         IconButton(
         tooltip: 'Profil',
-        onPressed: () => Get.toNamed(AppRoutes.profile),
+        onPressed: () => Get.find<FoundUController>().requireAuthentication(
+          route: AppRoutes.profile,
+        ),
         icon: const Icon(Icons.account_circle_outlined, size: 25),
       ),
       const SizedBox(width: 5),

@@ -114,7 +114,7 @@ class _HomeViewState extends State<HomeView> {
   Widget _pageHeading(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final button = FilledButton.icon(
-        onPressed: () => Get.toNamed(AppRoutes.report),
+        onPressed: () => c.requireAuthentication(route: AppRoutes.report),
         icon: const Icon(Icons.add_rounded, size: 18),
         label: const Text('Laporkan barang'),
       );

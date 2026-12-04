@@ -13,6 +13,7 @@ import 'package:foundu/app/views/login_view.dart';
 import 'package:foundu/app/views/profile_view.dart';
 import 'package:foundu/app/views/register_view.dart';
 import 'package:foundu/app/views/report_view.dart';
+import 'package:foundu/main.dart';
 
 class _ViewController extends FoundUController {
   // The tests intentionally avoid disk initialization from the production controller.
@@ -31,7 +32,13 @@ class _RoutingController extends _ViewController {
     String? name,
   }) async {
     lastLoginWasAdmin = admin;
+    controllerAuthenticated();
     await Get.offAllNamed<void>(admin ? AppRoutes.admin : AppRoutes.home);
+  }
+
+  void controllerAuthenticated() {
+    isAuthenticated.value = true;
+    isAdmin.value = lastLoginWasAdmin ?? false;
   }
 }
 
@@ -130,6 +137,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Barang tersedia'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('app opens public listings and asks login to report', (
+    tester,
+  ) async {
+    final controller = _populatedController();
+    Get.put<FoundUController>(controller);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Barang tersedia'), findsOneWidget);
+    expect(find.text('Masuk ke Akun'), findsNothing);
+    await tester.tap(find.text('Laporkan barang'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Masuk ke Akun'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

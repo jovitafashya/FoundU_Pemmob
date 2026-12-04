@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../bindings/app_binding.dart';
+import '../controllers/foundu_controller.dart';
 import '../views/admin_view.dart';
 import '../views/detail_view.dart';
 import '../views/home_view.dart';
@@ -22,6 +23,11 @@ abstract class AppPages {
     GetPage(name: AppRoutes.report, page: () => const ReportView()),
     GetPage(name: AppRoutes.detail, page: () => const DetailView()),
     GetPage(name: AppRoutes.profile, page: () => const ProfileView()),
-    GetPage(name: AppRoutes.admin, page: () => const AdminView()),
+    GetPage(
+      name: AppRoutes.admin,
+      page: () => Get.find<FoundUController>().isAdmin.value
+          ? const AdminView()
+          : const LoginView(),
+    ),
   ];
 }

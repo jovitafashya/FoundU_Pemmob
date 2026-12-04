@@ -223,6 +223,10 @@ class DetailView extends StatelessWidget {
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: () async {
+              if (!controller.isAuthenticated.value) {
+                controller.requireAuthentication();
+                return;
+              }
               await controller.updateStatus(item, 'Terklaim');
               controller.showMessage(
                 'Barang ditandai sebagai terklaim. Hubungi pelapor untuk pengambilan.',
@@ -236,7 +240,13 @@ class DetailView extends StatelessWidget {
       Align(
         alignment: Alignment.center,
         child: TextButton.icon(
-          onPressed: () => _report(context, controller, item),
+          onPressed: () {
+            if (!controller.isAuthenticated.value) {
+              controller.requireAuthentication();
+              return;
+            }
+            _report(context, controller, item);
+          },
           icon: const Icon(Icons.flag_outlined, size: 18),
           label: const Text('Laporkan informasi yang tidak sesuai'),
         ),
