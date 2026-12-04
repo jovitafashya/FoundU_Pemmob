@@ -61,6 +61,6 @@ flutter run
 
 Untuk menjalankan versi web, aktifkan Chrome lalu pilih Chrome sebagai device atau gunakan `flutter run -d chrome`. Android memerlukan Android SDK dan emulator/perangkat dengan USB debugging. File `android/local.properties` dibuat oleh Flutter secara lokal dan tidak perlu disalin dari komputer lain.
 
-Masuk sebagai mahasiswa dengan alamat berakhiran `@mhs.unsoed.ac.id` dan password minimal enam karakter. Untuk dashboard admin demo, gunakan email `admin@mhs.unsoed.ac.id` dan password minimal enam karakter. Data disimpan di perangkat menggunakan Hive.
+Masuk sebagai mahasiswa dengan alamat berakhiran `@mhs.unsoed.ac.id` dan password minimal enam karakter. Untuk dashboard admin demo, gunakan email `admin@mhs.unsoed.ac.id` dan password `admin123`. Email admin tersebut tidak dapat dipakai untuk mendaftar sebagai mahasiswa. Data disimpan di perangkat menggunakan Hive.
 
-> Catatan presentasi: autentikasi pada versi demo memvalidasi format email dan password di sisi aplikasi. Untuk pemakaian nyata, sambungkan autentikasi serta sinkronisasi cloud ke layanan backend/Supabase dan atur kebijakan aksesnya.
+> Catatan presentasi: kredensial admin pada versi demo ditetapkan di aplikasi dan bukan autentikasi aman untuk produksi. Untuk pemakaian nyata, gunakan autentikasi backend (misalnya Supabase Auth) serta atur kebijakan aksesnya.

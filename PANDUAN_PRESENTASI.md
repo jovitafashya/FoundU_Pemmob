@@ -75,7 +75,7 @@ Nama route tersimpan di `lib/app/routes/app_routes.dart`, sedangkan pasangan rou
 
 ## Pertanyaan yang mungkin muncul
 
-**Apakah login sudah memakai autentikasi server?** Belum. Ini mode demo: format email kampus dan panjang password divalidasi di aplikasi. Gunakan `admin@mhs.unsoed.ac.id` untuk membuka dashboard admin. Supabase Auth belum dikonfigurasi.
+**Apakah login sudah memakai autentikasi server?** Belum. Ini mode demo: gunakan `admin@mhs.unsoed.ac.id` dengan password `admin123` untuk membuka dashboard admin. Kredensial ditetapkan di aplikasi dan tidak aman untuk produksi. Supabase Auth belum dikonfigurasi.
 
 **Apakah data tersinkron ke semua HP?** Belum. Hive menyimpan data lokal di perangkat/browser yang menjalankan aplikasi.
 

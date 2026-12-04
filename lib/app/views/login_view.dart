@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/foundu_controller.dart';
 import '../routes/app_routes.dart';
+import '../services/demo_auth.dart';
 import '../theme/app_theme.dart';
 import 'widgets/foundu_widgets.dart';
 
@@ -30,7 +31,11 @@ class _LoginViewState extends State<LoginView> {
   void _signIn() {
     if (!_formKey.currentState!.validate()) return;
     final email = _email.text.trim().toLowerCase();
-    final isAdmin = email.split('@').first.startsWith('admin');
+    final isAdmin = DemoAuth.isAdmin(email, _password.text);
+    if (email == DemoAuth.adminEmail && !isAdmin) {
+      Get.find<FoundUController>().showMessage('Password admin tidak sesuai.');
+      return;
+    }
     Get.find<FoundUController>().signIn(email, admin: isAdmin);
   }
 

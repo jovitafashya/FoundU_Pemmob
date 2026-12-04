@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/foundu_controller.dart';
 import '../routes/app_routes.dart';
+import '../services/demo_auth.dart';
 import '../theme/app_theme.dart';
 import 'widgets/foundu_widgets.dart';
 
@@ -101,8 +102,16 @@ class _RegisterViewState extends State<RegisterView> {
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
                               decoration: _decoration('nama@mhs.unsoed.ac.id', Icons.mail_outline),
-                              validator: (value) => value == null || !value.trim().toLowerCase().endsWith('@mhs.unsoed.ac.id')
-                                  ? 'Gunakan email kampus @mhs.unsoed.ac.id' : null,
+                              validator: (value) {
+                                final email = value?.trim().toLowerCase() ?? '';
+                                if (!email.endsWith('@mhs.unsoed.ac.id')) {
+                                  return 'Gunakan email kampus @mhs.unsoed.ac.id';
+                                }
+                                if (email == DemoAuth.adminEmail) {
+                                  return 'Email ini khusus untuk akun admin';
+                                }
+                                return null;
+                              },
                             ),
                             const Padding(
                               padding: EdgeInsets.only(top: 5),
