@@ -233,9 +233,10 @@ class _LoginViewState extends State<LoginView> {
                               child: Wrap(
                                 alignment: WrapAlignment.center,
                                 crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 2,
                                 children: [
                                   const Text(
-                                    'Belum punya akun? ',
+                                    'Belum punya akun?',
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: AppTheme.muted,
@@ -244,6 +245,13 @@ class _LoginViewState extends State<LoginView> {
                                   TextButton(
                                     onPressed: () =>
                                         Get.toNamed(AppRoutes.register),
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
                                     child: const Text('Daftar sekarang'),
                                   ),
                                 ],
