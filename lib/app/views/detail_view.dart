@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/foundu_controller.dart';
 import '../models/found_item.dart';
@@ -201,11 +202,17 @@ class DetailView extends StatelessWidget {
             'Email kampus pelapor',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: SelectableText(
+          subtitle: Text(
             item.reporterEmail.isEmpty
                 ? 'Email belum tersedia'
                 : item.reporterEmail,
           ),
+          onTap: item.reporterEmail.isEmpty
+              ? null
+              : () => _openReporterEmail(controller, item),
+          trailing: item.reporterEmail.isEmpty
+              ? null
+              : const Icon(Icons.open_in_new_rounded, size: 18),
         ),
       ),
       const SizedBox(height: 16),
@@ -270,5 +277,20 @@ class DetailView extends StatelessWidget {
 
   String _time(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}.${date.minute.toString().padLeft(2, '0')} WIB';
+
+  Future<void> _openReporterEmail(
+    FoundUController controller,
+    FoundItem item,
+  ) async {
+    final uri = Uri(
+      scheme: 'mailto',
+      path: item.reporterEmail,
+      queryParameters: {'subject': 'FoundU - ${item.name}'},
+    );
+    final opened = await launchUrl(uri);
+    if (!opened) {
+      controller.showMessage('Aplikasi email tidak tersedia di perangkat ini.');
+    }
+  }
 
 }
