@@ -49,11 +49,33 @@ class _HomeViewState extends State<HomeView> {
                 child: Row(
                   children: [
                     const Expanded(child: SectionTitle('Barang tersedia')),
-                    Text(
-                      '${visibleItems.length} barang',
-                      style: const TextStyle(
-                        color: AppTheme.muted,
-                        fontSize: 12,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lavender,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 14,
+                            color: AppTheme.purple,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${visibleItems.length} barang',
+                            style: const TextStyle(
+                              color: AppTheme.purple,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
