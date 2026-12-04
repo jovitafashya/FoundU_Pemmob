@@ -55,35 +55,49 @@ class BrandMark extends StatelessWidget {
 
 /// Header gelap yang dipakai bersama oleh seluruh halaman mahasiswa.
 class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const StudentAppBar({super.key});
+  const StudentAppBar({
+    super.key,
+    this.title = 'Barang temuan',
+    this.showProfileAction = true,
+  });
+
+  final String title;
+  final bool showProfileAction;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) => AppBar(
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 380;
+    return AppBar(
+    titleSpacing: 12,
     title: Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         const BrandMark(compact: true, inverse: false),
-        const SizedBox(width: 12),
-        Container(width: 1, height: 23, color: AppTheme.line),
-        const SizedBox(width: 12),
-        const Flexible(
-          child: Text(
-            'Barang temuan',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppTheme.ink,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+        if (!compact) ...[
+          const SizedBox(width: 10),
+          Container(width: 1, height: 23, color: AppTheme.line),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppTheme.ink,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     ),
     actions: [
-      IconButton(
+      if (showProfileAction)
+        IconButton(
         tooltip: 'Profil',
         onPressed: () => Get.toNamed(AppRoutes.profile),
         icon: const Icon(Icons.account_circle_outlined, size: 25),
@@ -91,6 +105,7 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
       const SizedBox(width: 5),
     ],
   );
+  }
 }
 
 /// Judul halaman dengan subjudul opsional.

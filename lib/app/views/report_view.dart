@@ -52,7 +52,7 @@ class _ReportViewState extends State<ReportView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const StudentAppBar(),
+    appBar: const StudentAppBar(title: 'Laporkan temuan'),
     body: Obx(
       () => Center(
         child: ConstrainedBox(

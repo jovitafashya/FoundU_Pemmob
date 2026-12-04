@@ -7,6 +7,7 @@ import 'package:foundu/app/models/pickup_point.dart';
 import 'package:foundu/app/routes/app_pages.dart';
 import 'package:foundu/app/routes/app_routes.dart';
 import 'package:foundu/app/views/admin_view.dart';
+import 'package:foundu/app/views/detail_view.dart';
 import 'package:foundu/app/views/home_view.dart';
 import 'package:foundu/app/views/login_view.dart';
 import 'package:foundu/app/views/profile_view.dart';
@@ -85,7 +86,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    Get.put<FoundUController>(_populatedController());
+    final controller = _populatedController();
+    Get.put<FoundUController>(controller);
     await tester.pumpWidget(const GetMaterialApp(home: AdminView()));
     await tester.pumpAndSettle();
   }
@@ -192,6 +194,53 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: ReportView()));
     await tester.pumpAndSettle();
     expect(find.text('Laporkan Barang Temuan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('item detail fits a phone without layout errors', (tester) async {
+    tester.view.physicalSize = const Size(440, 956);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = _populatedController();
+    Get.put<FoundUController>(controller);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: const Scaffold(),
+        getPages: [
+          GetPage(name: '/detail', page: () => const DetailView()),
+        ],
+      ),
+    );
+    Get.toNamed('/detail', arguments: controller.items.first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detail barang'), findsOneWidget);
+    expect(find.text('Informasi barang'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('item detail header fits a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = _populatedController();
+    Get.put<FoundUController>(controller);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: const Scaffold(),
+        getPages: [
+          GetPage(name: '/detail', page: () => const DetailView()),
+        ],
+      ),
+    );
+    Get.toNamed('/detail', arguments: controller.items.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
