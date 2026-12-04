@@ -239,6 +239,18 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: ReportView()));
     await tester.pumpAndSettle();
     expect(find.text('Laporkan Barang Temuan'), findsOneWidget);
+    final pickupDropdown = find.byType(DropdownButtonFormField<String>).at(1);
+    await tester.ensureVisible(pickupDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(pickupDropdown);
+    await tester.pumpAndSettle();
+    expect(find.text('Gedung A Fakultas Teknik'), findsOneWidget);
+    expect(find.text('UPT Unsoed'), findsOneWidget);
+    expect(find.text('Gedung B Feb'), findsOneWidget);
+    await tester.tap(find.text('Lainnya').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Titik pengambilan lainnya'), findsOneWidget);
+    expect(find.text('Ketik lokasi pengambilan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

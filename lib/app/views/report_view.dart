@@ -8,6 +8,14 @@ import '../theme/app_theme.dart';
 import 'widgets/foundu_widgets.dart';
 import 'widgets/photo_picker_field.dart';
 
+const _customPickupPoint = 'Lainnya';
+const _pickupPoints = [
+  'Gedung A Fakultas Teknik',
+  'UPT Unsoed',
+  'Gedung B Feb',
+  _customPickupPoint,
+];
+
 class ReportView extends StatefulWidget {
   const ReportView({super.key});
 
@@ -20,6 +28,7 @@ class _ReportViewState extends State<ReportView> {
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _foundLocation = TextEditingController();
+  final _customPickupLocation = TextEditingController();
   final c = Get.find<FoundUController>();
   Uint8List? _photoBytes;
   String? _category;
@@ -30,6 +39,7 @@ class _ReportViewState extends State<ReportView> {
     _name.dispose();
     _description.dispose();
     _foundLocation.dispose();
+    _customPickupLocation.dispose();
     super.dispose();
   }
 
@@ -44,10 +54,9 @@ class _ReportViewState extends State<ReportView> {
       description: _description.text,
       category: _category!,
       location: _foundLocation.text.trim(),
-      pickupPoint: _location!,
-      pickupAddress: c.locations
-          .firstWhere((point) => point.name == _location)
-          .address,
+      pickupPoint: _location == _customPickupPoint
+          ? _customPickupLocation.text.trim()
+          : _location!,
       photoBytes: _photoBytes,
     );
     c.showMessage('Laporan barang berhasil disimpan. Terima kasih!');
@@ -155,53 +164,53 @@ class _ReportViewState extends State<ReportView> {
                         _label('Titik pengambilan'),
                         DropdownButtonFormField<String>(
                           isExpanded: true,
-                          initialValue:
-                              _location != null &&
-                                  c.locations.any(
-                                    (point) => point.name == _location,
-                                  )
+                          initialValue: _pickupPoints.contains(_location)
                               ? _location
                               : null,
                           decoration: const InputDecoration(
                             hintText: 'Pilih titik pengambilan',
                             prefixIcon: Icon(Icons.location_on_outlined),
                           ),
-                          items: c.locations
+                          items: _pickupPoints
                               .map(
                                 (point) => DropdownMenuItem(
-                                  value: point.name,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        point.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      if (point.address.isNotEmpty)
-                                        Text(
-                                          point.address,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AppTheme.muted,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                    ],
+                                  value: point,
+                                  child: Text(
+                                    point,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               )
                               .toList(),
-                          onChanged: (v) => setState(() => _location = v),
+                          onChanged: (v) => setState(() {
+                            _location = v;
+                            if (v != _customPickupPoint) {
+                              _customPickupLocation.clear();
+                            }
+                          }),
                           validator: (v) =>
                               v == null ? 'Pilih titik pengambilan' : null,
                         ),
+                        if (_location == _customPickupPoint) ...[
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _customPickupLocation,
+                            decoration: const InputDecoration(
+                              labelText: 'Titik pengambilan lainnya',
+                              hintText: 'Ketik lokasi pengambilan',
+                              prefixIcon: Icon(Icons.edit_location_alt_outlined),
+                            ),
+                            validator: (value) =>
+                                _location == _customPickupPoint &&
+                                    (value == null || value.trim().isEmpty)
+                                ? 'Tulis titik pengambilan'
+                                : null,
+                          ),
+                        ],
                         const SizedBox(height: 10),
                         const Text(
-                          'Titik pengambilan dapat dikelola Admin.',
+                          'Pilih lokasi yang tersedia atau pilih Lainnya untuk mengetik lokasi sendiri.',
                           style: TextStyle(color: AppTheme.muted, fontSize: 11),
                         ),
                         const SizedBox(height: 22),
@@ -209,7 +218,7 @@ class _ReportViewState extends State<ReportView> {
                           width: double.infinity,
                           child: FilledButton.icon(
                             onPressed:
-                                c.categories.isEmpty || c.locations.isEmpty
+                                c.categories.isEmpty
                                 ? null
                                 : _submit,
                             icon: const Icon(Icons.send_rounded),
