@@ -194,6 +194,7 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: RegisterView()));
     await tester.pumpAndSettle();
     expect(find.text('Buat Akun Baru'), findsOneWidget);
+    expect(find.text('Nomor WhatsApp'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

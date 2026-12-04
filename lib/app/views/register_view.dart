@@ -18,7 +18,6 @@ class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = TextEditingController();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
   bool _obscurePassword = true;
@@ -28,7 +27,6 @@ class _RegisterViewState extends State<RegisterView> {
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _phone.dispose();
     _password.dispose();
     _confirmation.dispose();
     super.dispose();
@@ -37,7 +35,6 @@ class _RegisterViewState extends State<RegisterView> {
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
     final controller = Get.find<FoundUController>();
-    controller.userPhone.value = _phone.text.trim();
     await controller.signIn(
       _email.text.trim().toLowerCase(),
       admin: false,
@@ -116,18 +113,6 @@ class _RegisterViewState extends State<RegisterView> {
                             const Padding(
                               padding: EdgeInsets.only(top: 5),
                               child: Text('Gunakan email kampus (@mhs.unsoed.ac.id)', style: TextStyle(fontSize: 11, color: AppTheme.muted)),
-                            ),
-                            const SizedBox(height: 11),
-                            _label('Nomor WhatsApp'),
-                            const SizedBox(height: 7),
-                            TextFormField(
-                              controller: _phone,
-                              keyboardType: TextInputType.phone,
-                              decoration: _decoration('08xxxxxxxxxx', Icons.phone_iphone_outlined),
-                              validator: (value) {
-                                final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-                                return digits.length < 9 ? 'Masukkan nomor WhatsApp yang valid' : null;
-                              },
                             ),
                             const SizedBox(height: 12),
                             _label('Password'),
