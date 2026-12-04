@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../controllers/foundu_controller.dart';
+import '../routes/app_routes.dart';
+import '../theme/app_theme.dart';
+import 'widgets/foundu_widgets.dart';
+
+class HomeView extends StatefulWidget {
+  const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  final c = Get.find<FoundUController>();
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const StudentAppBar(),
+    body: Obx(
+      () => RefreshIndicator(
+        onRefresh: () async => c.refreshData(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: _pageHeading(context),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
+                child: _searchAndFilters(),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 1, 18, 12),
+                child: Row(
+                  children: [
+                    const Expanded(child: SectionTitle('Barang tersedia')),
+                    Text(
+                      '${c.filteredItems.length} barang',
+                      style: const TextStyle(
+                        color: AppTheme.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (c.filteredItems.isEmpty)
+              const SliverToBoxAdapter(
+                child: EmptyState(
+                  title: 'Barang belum ditemukan',
+                  subtitle: 'Coba ubah kata kunci atau filter pencarianmu.',
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 26),
+                sliver: SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.crossAxisExtent;
+                    final columns = width > 1000
+                        ? 4
+                        : width > 650
+                        ? 3
+                        : width < 370
+                        ? 1
+                        : 2;
+                    return SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: width < 370
+                            ? 1.15
+                            : width < 500
+                            ? .72
+                            : .95,
+                      ),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final item = c.filteredItems[index];
+                        return FoundItemCard(
+                          item: item,
+                          onTap: () =>
+                              Get.toNamed(AppRoutes.detail, arguments: item),
+                        );
+                      }, childCount: c.filteredItems.length),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _pageHeading(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final button = FilledButton.icon(
+        onPressed: () => Get.toNamed(AppRoutes.report),
+        icon: const Icon(Icons.add_rounded, size: 18),
+        label: const Text('Laporkan barang'),
+      );
+      final title = const SectionTitle(
+        'Barang Temuan',
+        subtitle: 'Barang yang ditemukan di area kampus',
+        accentUnderline: true,
+      );
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 23, 18, 13),
+        child: constraints.maxWidth < 520
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [title, const SizedBox(height: 12), button],
+              )
+            : Row(
+                children: [
+                  Expanded(child: title),
+                  button,
+                ],
+              ),
+      );
+    },
+  );
+
+  Widget _searchAndFilters() => LayoutBuilder(
+    builder: (context, constraints) {
+      final isWide = constraints.maxWidth >= 760;
+      final searchField = TextField(
+        controller: _search,
+        onChanged: c.setSearch,
+        decoration: const InputDecoration(
+          labelText: 'Cari barang',
+          hintText: 'Ketik nama barang...',
+          prefixIcon: Icon(Icons.search_rounded),
+        ),
+      );
+      final categoryField = Obx(
+        () => _dropdown(
+          label: 'Kategori',
+          value: c.selectedCategory.value,
+          values: ['Semua kategori', ...c.categories],
+          onChanged: (value) => c.selectedCategory.value = value,
+        ),
+      );
+      final statusField = Obx(
+        () => _dropdown(
+          label: 'Status',
+          value: c.selectedStatus.value,
+          values: const [
+            'Semua status',
+            'Tersedia',
+            'Diverifikasi',
+            'Terklaim',
+          ],
+          onChanged: (value) => c.selectedStatus.value = value,
+        ),
+      );
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: isWide
+              ? Row(
+                  children: [
+                    Expanded(flex: 2, child: searchField),
+                    const SizedBox(width: 10),
+                    Expanded(child: categoryField),
+                    const SizedBox(width: 10),
+                    Expanded(child: statusField),
+                    const SizedBox(width: 10),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          c.showMessage('Filter barang telah diperbarui.'),
+                      icon: const Icon(Icons.filter_alt_outlined, size: 18),
+                      label: const Text('Filter'),
+                    ),
+                  ],
+                )
+              : Column(
+                  children: [
+                    searchField,
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: categoryField),
+                        const SizedBox(width: 9),
+                        Expanded(child: statusField),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
+      );
+    },
+  );
+
+  Widget _dropdown({
+    required String label,
+    required String value,
+    required List<String> values,
+    required ValueChanged<String> onChanged,
+  }) => DropdownButtonFormField<String>(
+    initialValue: values.contains(value) ? value : values.first,
+    isExpanded: true,
+    decoration: InputDecoration(
+      labelText: label,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    ),
+    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+    style: const TextStyle(fontSize: 12, color: AppTheme.ink),
+    items: values
+        .map(
+          (value) => DropdownMenuItem(
+            value: value,
+            child: Text(value, overflow: TextOverflow.ellipsis),
+          ),
+        )
+        .toList(),
+    onChanged: (value) {
+      if (value != null) onChanged(value);
+    },
+  );
+}

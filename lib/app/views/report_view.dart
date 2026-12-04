@@ -1,0 +1,230 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../controllers/foundu_controller.dart';
+import '../theme/app_theme.dart';
+import 'widgets/foundu_widgets.dart';
+import 'widgets/photo_picker_field.dart';
+
+class ReportView extends StatefulWidget {
+  const ReportView({super.key});
+
+  @override
+  State<ReportView> createState() => _ReportViewState();
+}
+
+class _ReportViewState extends State<ReportView> {
+  final _key = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _description = TextEditingController();
+  final _foundLocation = TextEditingController();
+  final c = Get.find<FoundUController>();
+  Uint8List? _photoBytes;
+  String? _category;
+  String? _location;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
+    _foundLocation.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_key.currentState!.validate()) return;
+    await c.addItem(
+      name: _name.text,
+      description: _description.text,
+      category: _category!,
+      location: _foundLocation.text.trim(),
+      pickupPoint: _location!,
+      pickupAddress: c.locations
+          .firstWhere((point) => point.name == _location)
+          .address,
+      photoBytes: _photoBytes,
+    );
+    c.showMessage('Laporan barang berhasil disimpan. Terima kasih!');
+    Get.back();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const StudentAppBar(),
+    body: Obx(
+      () => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 610),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 28, 18, 28),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Form(
+                    key: _key,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SectionTitle(
+                          'Laporkan Barang Temuan',
+                          subtitle: 'Isi form berikut untuk melaporkan barang yang Anda temukan.',
+                          accentUnderline: true,
+                        ),
+                        const SizedBox(height: 20),
+                        _label('Nama barang'),
+                        TextFormField(
+                          controller: _name,
+                          decoration: const InputDecoration(
+                            hintText: 'Contoh: Dompet hitam',
+                          ),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Nama barang wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        _label('Deskripsi dan ciri-ciri'),
+                        TextFormField(
+                          controller: _description,
+                          maxLines: 4,
+                          minLines: 3,
+                          decoration: const InputDecoration(
+                            hintText:
+                                'Warna, merek, ciri khusus, atau isi barang...',
+                          ),
+                          validator: (v) => v == null || v.trim().length < 8
+                              ? 'Deskripsi minimal 8 karakter'
+                              : null,
+                        ),
+                        const SizedBox(height: 18),
+                        _label('Foto barang (opsional)'),
+                        PhotoPickerField(
+                          photoBytes: _photoBytes,
+                          onChanged: (bytes) =>
+                              setState(() => _photoBytes = bytes),
+                        ),
+                        const SizedBox(height: 16),
+                        _label('Kategori'),
+                        DropdownButtonFormField<String>(
+                          initialValue:
+                              _category != null &&
+                                  c.categories.contains(_category)
+                              ? _category
+                              : null,
+                          decoration: const InputDecoration(
+                            hintText: 'Pilih kategori',
+                            prefixIcon: Icon(Icons.category_outlined),
+                          ),
+                          items: c.categories
+                              .map(
+                                (v) =>
+                                    DropdownMenuItem(value: v, child: Text(v)),
+                              )
+                              .toList(),
+                          onChanged: (v) => setState(() => _category = v),
+                          validator: (v) =>
+                              v == null ? 'Pilih kategori barang' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        _label('Lokasi barang ditemukan'),
+                        TextFormField(
+                          controller: _foundLocation,
+                          decoration: const InputDecoration(
+                            hintText: 'Contoh: Kantin Fakultas Teknik',
+                            prefixIcon: Icon(Icons.place_outlined),
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Lokasi barang wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        _label('Titik pengambilan'),
+                        DropdownButtonFormField<String>(
+                          initialValue:
+                              _location != null &&
+                                  c.locations.any(
+                                    (point) => point.name == _location,
+                                  )
+                              ? _location
+                              : null,
+                          decoration: const InputDecoration(
+                            hintText: 'Pilih titik pengambilan',
+                            prefixIcon: Icon(Icons.location_on_outlined),
+                          ),
+                          items: c.locations
+                              .map(
+                                (point) => DropdownMenuItem(
+                                  value: point.name,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        point.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      if (point.address.isNotEmpty)
+                                        Text(
+                                          point.address,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: AppTheme.muted,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) => setState(() => _location = v),
+                          validator: (v) =>
+                              v == null ? 'Pilih titik pengambilan' : null,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Titik pengambilan dapat dikelola Admin.',
+                          style: TextStyle(color: AppTheme.muted, fontSize: 11),
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed:
+                                c.categories.isEmpty || c.locations.isEmpty
+                                ? null
+                                : _submit,
+                            icon: const Icon(Icons.send_rounded),
+                            label: const Text('Kirim laporan'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppTheme.ink,
+      ),
+    ),
+  );
+}
