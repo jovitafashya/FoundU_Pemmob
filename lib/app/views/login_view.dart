@@ -228,7 +228,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 10),
                             Center(
                               child: Wrap(
                                 alignment: WrapAlignment.center,
