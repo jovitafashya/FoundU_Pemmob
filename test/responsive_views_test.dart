@@ -86,6 +86,23 @@ _ViewController _populatedController() {
 }
 
 void main() {
+  test('category pickers put Perhiasan last and Lainnya before it', () {
+    final controller = _ViewController();
+    controller.categories.addAll([
+      'Perhiasan',
+      'Elektronik',
+      'Lainnya',
+      'Aksesori',
+    ]);
+
+    expect(controller.orderedCategories, [
+      'Elektronik',
+      'Aksesori',
+      'Lainnya',
+      'Perhiasan',
+    ]);
+  });
+
   tearDown(() => Get.reset());
 
   Future<void> pumpAdminAt(WidgetTester tester, Size size) async {

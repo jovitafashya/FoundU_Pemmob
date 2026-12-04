@@ -156,7 +156,7 @@ class _HomeViewState extends State<HomeView> {
         () => _dropdown(
           label: 'Kategori',
           value: c.selectedCategory.value,
-          values: ['Semua kategori', ...c.categories],
+          values: ['Semua kategori', ...c.orderedCategories],
           onChanged: (value) => c.selectedCategory.value = value,
         ),
       );

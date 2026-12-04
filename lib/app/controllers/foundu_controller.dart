@@ -61,6 +61,25 @@ class FoundUController extends GetxController {
     return matchesQuery && matchesCategory && matchesStatus;
   }).toList();
 
+  /// Keep the catch-all option before Perhiasan in category pickers.
+  List<String> get orderedCategories {
+    final values = categories.toList();
+    final jewelry = values
+        .where((value) => value.trim().toLowerCase() == 'perhiasan')
+        .toList();
+    final other = values
+        .where((value) => value.trim().toLowerCase() == 'lainnya')
+        .toList();
+    final regular = values
+        .where(
+          (value) =>
+              value.trim().toLowerCase() != 'lainnya' &&
+              value.trim().toLowerCase() != 'perhiasan',
+        )
+        .toList();
+    return [...regular, ...other, ...jewelry];
+  }
+
   int get availableCount =>
       items.where((item) => item.status == 'Tersedia').length;
   int get claimedCount =>

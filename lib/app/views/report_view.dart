@@ -122,7 +122,7 @@ class _ReportViewState extends State<ReportView> {
                             hintText: 'Pilih kategori',
                             prefixIcon: Icon(Icons.category_outlined),
                           ),
-                          items: c.categories
+                          items: c.orderedCategories
                               .map(
                                 (v) => DropdownMenuItem(
                                   value: v,
