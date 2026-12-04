@@ -111,7 +111,7 @@ class _LoginViewState extends State<LoginView> {
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
                               decoration: const InputDecoration(
-                                hintText: 'nama@mhs.unsoed.ac.id',
+                                hintText: 'Nama@mhs.unsoed.ac.id',
                                 isDense: true,
                                 contentPadding: EdgeInsets.symmetric(
                                   horizontal: 15,

@@ -101,7 +101,7 @@ class _RegisterViewState extends State<RegisterView> {
                             TextFormField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
-                              decoration: _decoration('nama@mhs.unsoed.ac.id', Icons.mail_outline),
+                              decoration: _decoration('Nama@mhs.unsoed.ac.id', Icons.mail_outline),
                               validator: (value) {
                                 final email = value?.trim().toLowerCase() ?? '';
                                 if (!email.endsWith('@mhs.unsoed.ac.id')) {
