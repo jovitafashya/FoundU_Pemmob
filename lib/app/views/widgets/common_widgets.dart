@@ -128,25 +128,40 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        title,
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          color: AppTheme.ink,
-        ),
-      ),
-      if (accentUnderline) ...[
-        const SizedBox(height: 5),
-        Container(
-          width: 48,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppTheme.purple,
-            borderRadius: BorderRadius.circular(3),
+      if (accentUnderline)
+        IntrinsicWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.ink,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Container(
+                width: double.infinity,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: AppTheme.purple,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ],
+          ),
+        )
+      else
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.ink,
           ),
         ),
-      ],
       if (subtitle != null) ...[
         const SizedBox(height: 5),
         Text(
