@@ -25,6 +25,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFFF1F1FA),
     appBar: const StudentAppBar(),
     body: Obx(() {
       final visibleItems = c.filteredItems.toList();
@@ -146,18 +147,34 @@ class _HomeViewState extends State<HomeView> {
         accentUnderline: true,
       );
       return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 23, 18, 13),
-        child: constraints.maxWidth < 520
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [title, const SizedBox(height: 12), button],
-              )
-            : Row(
-                children: [
-                  Expanded(child: title),
-                  button,
-                ],
+        padding: const EdgeInsets.fromLTRB(18, 17, 18, 13),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFEAE8FF), Color(0xFFE9F2FF)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: .85)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x105146D8),
+                blurRadius: 16,
+                offset: Offset(0, 6),
               ),
+            ],
+          ),
+          child: constraints.maxWidth < 520
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, const SizedBox(height: 12), button],
+                )
+              : Row(
+                  children: [Expanded(child: title), button],
+                ),
+        ),
       );
     },
   );
@@ -196,6 +213,7 @@ class _HomeViewState extends State<HomeView> {
         ),
       );
       return Card(
+        color: const Color(0xFFF0F2FF),
         child: Padding(
           padding: const EdgeInsets.all(13),
           child: isWide

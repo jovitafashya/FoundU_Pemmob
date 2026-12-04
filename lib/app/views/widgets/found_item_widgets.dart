@@ -113,8 +113,16 @@ class FoundItemCard extends StatelessWidget {
             height: 145,
             photoBytes: item.photoBytes,
           ),
-          Padding(
+          Container(
+            width: double.infinity,
             padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF8F5FF), Color(0xFFF0F5FF)],
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
