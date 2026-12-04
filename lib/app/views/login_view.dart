@@ -55,8 +55,31 @@ class _LoginViewState extends State<LoginView> {
             colors: [Color(0xFF21134D), Color(0xFF35206F), Color(0xFF51369A)],
           ),
         ),
-        child: SafeArea(
-          child: Center(
+        child: Stack(
+          children: [
+            Positioned(
+              top: 4,
+              left: 8,
+              child: SafeArea(
+                child: IconButton(
+                  tooltip: 'Kembali ke halaman sebelumnya',
+                  onPressed: () {
+                    if (Get.key.currentState?.canPop() ?? false) {
+                      Get.back<void>();
+                    } else {
+                      Get.offAllNamed<void>(AppRoutes.home);
+                    }
+                  },
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: .12),
+                  ),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: SizedBox(
@@ -239,7 +262,9 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
             ),
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
