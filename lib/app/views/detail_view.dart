@@ -49,7 +49,7 @@ class DetailView extends StatelessWidget {
                       const SizedBox(width: 28),
                       Expanded(
                         flex: 6,
-                        child: _information(context, controller, item),
+                        child: _information(controller, item),
                       ),
                     ],
                   ),
@@ -67,7 +67,7 @@ class DetailView extends StatelessWidget {
                 photoBytes: item.photoBytes,
               ),
               const SizedBox(height: 22),
-              _information(context, controller, item),
+              _information(controller, item),
             ],
           );
         },
@@ -75,11 +75,7 @@ class DetailView extends StatelessWidget {
     );
   }
 
-  Widget _information(
-    BuildContext context,
-    FoundUController controller,
-    FoundItem item,
-  ) => Column(
+  Widget _information(FoundUController controller, FoundItem item) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Row(
@@ -164,11 +160,6 @@ class DetailView extends StatelessWidget {
                           ? item.pickupPoint
                           : '${item.pickupPoint}\n${item.pickupAddress}',
                     ),
-                    _detailField(
-                      Icons.person_outline,
-                      'Dilaporkan oleh',
-                      item.reporter,
-                    ),
                   ];
                   if (constraints.maxWidth >= 500) {
                     final fieldWidth = (constraints.maxWidth - 16) / 2;
@@ -204,16 +195,16 @@ class DetailView extends StatelessWidget {
           ),
           leading: const CircleAvatar(
             backgroundColor: AppTheme.lavender,
-            child: Icon(Icons.person_outline_rounded, color: AppTheme.purple),
+            child: Icon(Icons.email_outlined, color: AppTheme.purple),
           ),
-          title: Text(
-            item.reporter,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          title: const Text(
+            'Email kampus pelapor',
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text('Pelapor · ${item.whatsapp}'),
-          trailing: const Icon(
-            Icons.verified_user_outlined,
-            color: AppTheme.green,
+          subtitle: SelectableText(
+            item.reporterEmail.isEmpty
+                ? 'Email belum tersedia'
+                : item.reporterEmail,
           ),
         ),
       ),
@@ -229,7 +220,7 @@ class DetailView extends StatelessWidget {
               }
               await controller.updateStatus(item, 'Terklaim');
               controller.showMessage(
-                'Barang ditandai sebagai terklaim. Hubungi pelapor untuk pengambilan.',
+                'Barang ditandai sebagai terklaim. Hubungi pelapor melalui email kampus untuk pengambilan.',
               );
               Get.back();
             },
@@ -237,20 +228,6 @@ class DetailView extends StatelessWidget {
             label: const Text('Ini barang saya · klaim'),
           ),
         ),
-      Align(
-        alignment: Alignment.center,
-        child: TextButton.icon(
-          onPressed: () {
-            if (!controller.isAuthenticated.value) {
-              controller.requireAuthentication();
-              return;
-            }
-            _report(context, controller, item);
-          },
-          icon: const Icon(Icons.flag_outlined, size: 18),
-          label: const Text('Laporkan informasi yang tidak sesuai'),
-        ),
-      ),
     ],
   );
 
@@ -294,39 +271,4 @@ class DetailView extends StatelessWidget {
   String _time(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}.${date.minute.toString().padLeft(2, '0')} WIB';
 
-  Future<void> _report(
-    BuildContext context,
-    FoundUController controller,
-    FoundItem item,
-  ) async {
-    final reason = TextEditingController();
-    final submitted = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Laporkan barang'),
-        content: TextField(
-          controller: reason,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'Jelaskan alasan laporan...',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kirim'),
-          ),
-        ],
-      ),
-    );
-    if (submitted == true && reason.text.trim().isNotEmpty) {
-      await controller.reportItem(item, reason.text.trim());
-      controller.showMessage('Laporanmu diteruskan ke admin untuk dimoderasi.');
-    }
-    reason.dispose();
-  }
 }

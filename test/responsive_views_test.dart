@@ -54,6 +54,7 @@ _ViewController _populatedController() {
       pickupPoint: 'Pos Gerbang Utama',
       reporter: 'Mahasiswa UNSOED',
       whatsapp: '081234567890',
+      reporterEmail: 'pelapor@mhs.unsoed.ac.id',
       foundAt: DateTime(2026, 12, 4),
     ),
     FoundItem(
@@ -65,6 +66,7 @@ _ViewController _populatedController() {
       pickupPoint: 'Pos Perpustakaan',
       reporter: 'Mahasiswa UNSOED',
       whatsapp: '081234567890',
+      reporterEmail: 'pelapor@mhs.unsoed.ac.id',
       foundAt: DateTime(2026, 12, 3),
     ),
   ]);
@@ -260,6 +262,11 @@ void main() {
 
     expect(find.text('Detail barang'), findsOneWidget);
     expect(find.text('Informasi barang'), findsOneWidget);
+    expect(find.text('Email kampus pelapor'), findsOneWidget);
+    expect(find.text('pelapor@mhs.unsoed.ac.id'), findsOneWidget);
+    expect(find.text('Mahasiswa UNSOED'), findsNothing);
+    expect(find.text('081234567890'), findsNothing);
+    expect(find.text('Laporkan informasi yang tidak sesuai'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

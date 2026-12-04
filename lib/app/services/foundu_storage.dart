@@ -31,6 +31,17 @@ class FoundUStorage {
         _samplePin(await _loadSamplePinPhoto()).toMap(),
       );
     }
+    for (final key in _items.keys.toList()) {
+      final record = _items.get(key);
+      if (record == null || record['reporterEmail'] != null) continue;
+      final migrated = Map<dynamic, dynamic>.from(record);
+      migrated['reporterEmail'] = switch (migrated['id']) {
+        'seed-pin' => 'qayla@mhs.unsoed.ac.id',
+        'seed-wallet' => 'admin@foundu.ac.id',
+        _ => '',
+      };
+      await _items.put(key, migrated);
+    }
     if (_settings.get('categories') == null) {
       await _settings.put('categories', [
         'Elektronik',
@@ -121,6 +132,7 @@ class FoundUStorage {
     pickupAddress: 'Lantai 1 Perpustakaan Pusat',
     reporter: 'Qayla',
     whatsapp: '089876859654',
+    reporterEmail: 'qayla@mhs.unsoed.ac.id',
     foundAt: DateTime.now().subtract(const Duration(days: 1)),
     photoBytes: photoBytes,
   );
@@ -138,6 +150,7 @@ class FoundUStorage {
         pickupAddress: 'Gerbang Utama Kampus',
         reporter: 'Administrator',
         whatsapp: 'Belum ditambahkan',
+        reporterEmail: 'admin@foundu.ac.id',
         foundAt: now.subtract(const Duration(days: 1)),
       ),
       _samplePin(pinPhoto),

@@ -11,6 +11,7 @@ class FoundItem {
     this.pickupAddress = '',
     required this.reporter,
     required this.whatsapp,
+    this.reporterEmail = '',
     required this.foundAt,
     this.photoBytes,
     this.status = 'Tersedia',
@@ -25,6 +26,7 @@ class FoundItem {
   final String pickupAddress;
   final String reporter;
   final String whatsapp;
+  final String reporterEmail;
   final DateTime foundAt;
   final Uint8List? photoBytes;
   final String status;
@@ -39,6 +41,7 @@ class FoundItem {
     String? pickupAddress,
     String? reporter,
     String? whatsapp,
+    String? reporterEmail,
     DateTime? foundAt,
     Uint8List? photoBytes,
     String? status,
@@ -52,6 +55,7 @@ class FoundItem {
     pickupAddress: pickupAddress ?? this.pickupAddress,
     reporter: reporter ?? this.reporter,
     whatsapp: whatsapp ?? this.whatsapp,
+    reporterEmail: reporterEmail ?? this.reporterEmail,
     foundAt: foundAt ?? this.foundAt,
     photoBytes: photoBytes ?? this.photoBytes,
     status: status ?? this.status,
@@ -68,6 +72,7 @@ class FoundItem {
     'pickupAddress': pickupAddress,
     'reporter': reporter,
     'whatsapp': whatsapp,
+    'reporterEmail': reporterEmail,
     'foundAt': foundAt.toIso8601String(),
     'photoBytes': photoBytes,
     'status': status,
@@ -86,6 +91,7 @@ class FoundItem {
       pickupAddress: map['pickupAddress'] as String? ?? '',
       reporter: map['reporter'] as String,
       whatsapp: map['whatsapp'] as String,
+      reporterEmail: map['reporterEmail'] as String? ?? '',
       foundAt: DateTime.parse(map['foundAt'] as String),
       photoBytes: photo is Uint8List
           ? photo

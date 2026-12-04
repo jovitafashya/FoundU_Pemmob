@@ -112,6 +112,7 @@ class FoundUController extends GetxController {
       pickupAddress: pickupAddress,
       reporter: userName.value,
       whatsapp: userPhone.value.isEmpty ? 'Belum ditambahkan' : userPhone.value,
+      reporterEmail: userEmail.value,
       foundAt: DateTime.now(),
       photoBytes: photoBytes,
     );
