@@ -112,9 +112,12 @@ class _LoginViewState extends State<LoginView> {
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
                               decoration: const InputDecoration(
-                                hintText: 'email@mhs.unsoed.ac.id',
+                                hintText: 'nama@mhs.unsoed.ac.id',
                                 isDense: true,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 15,
+                                  vertical: 12,
+                                ),
                               ),
                               validator: (value) {
                                 final email = value?.trim().toLowerCase() ?? '';
@@ -148,9 +151,8 @@ class _LoginViewState extends State<LoginView> {
                                   vertical: 12,
                                 ),
                                 suffixIcon: IconButton(
-                                  onPressed: () => setState(
-                                    () => _obscure = !_obscure,
-                                  ),
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
                                   icon: Icon(
                                     _obscure
                                         ? Icons.visibility_outlined
@@ -199,11 +201,20 @@ class _LoginViewState extends State<LoginView> {
                                     height: 46,
                                     decoration: const BoxDecoration(
                                       gradient: LinearGradient(
-                                        colors: [Color(0xFF657FE8), Color(0xFF7846A9)],
+                                        colors: [
+                                          Color(0xFF657FE8),
+                                          Color(0xFF7846A9),
+                                        ],
                                       ),
                                     ),
                                     child: const Center(
-                                      child: Text('Masuk', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                                      child: Text(
+                                        'Masuk',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -223,7 +234,8 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                   ),
                                   TextButton(
-                                    onPressed: () => Get.toNamed(AppRoutes.register),
+                                    onPressed: () =>
+                                        Get.toNamed(AppRoutes.register),
                                     child: const Text('Daftar sekarang'),
                                   ),
                                 ],
@@ -261,5 +273,4 @@ class _LoginViewState extends State<LoginView> {
       ],
     ),
   );
-
 }
