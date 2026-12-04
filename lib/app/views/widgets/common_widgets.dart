@@ -230,7 +230,7 @@ class EmptyState extends StatelessWidget {
             color: AppTheme.purple,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         Text(
           title,
           style: const TextStyle(
