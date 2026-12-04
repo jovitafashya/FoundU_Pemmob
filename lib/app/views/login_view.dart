@@ -117,13 +117,12 @@ class _LoginViewState extends State<LoginView> {
                                 contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                               ),
                               validator: (value) {
-                                if (value == null ||
-                                    !value.trim().contains('@')) {
+                                final email = value?.trim().toLowerCase() ?? '';
+                                if (!email.contains('@')) {
                                   return 'Masukkan alamat email yang valid';
                                 }
-                                if (!value.trim().toLowerCase().endsWith(
-                                  '@mhs.unsoed.ac.id',
-                                )) {
+                                if (email != DemoAuth.adminEmail &&
+                                    !email.endsWith('@mhs.unsoed.ac.id')) {
                                   return 'Gunakan email @mhs.unsoed.ac.id';
                                 }
                                 return null;

@@ -1,6 +1,6 @@
 /// Kredensial admin tetap untuk demonstrasi lokal.
 abstract final class DemoAuth {
-  static const adminEmail = 'admin@mhs.unsoed.ac.id';
+  static const adminEmail = 'admin@foundu.ac.id';
   static const adminPassword = 'admin123';
 
   static bool isAdmin(String email, String password) =>
