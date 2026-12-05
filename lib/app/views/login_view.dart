@@ -193,7 +193,7 @@ class _LoginViewState extends State<LoginView> {
                               child: TextButton(
                                 onPressed: () => _showInfo(
                                   'Atur ulang password',
-                                  'Silakan hubungi administrator kampus untuk bantuan mengatur ulang password.',
+                                  'Silahkan hubungi administrator kampus melalui email foundu@admin.ac.id',
                                 ),
                                 child: const Text('Lupa password?'),
                               ),
