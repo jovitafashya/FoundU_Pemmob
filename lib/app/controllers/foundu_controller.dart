@@ -177,15 +177,14 @@ class FoundUController extends GetxController {
     refreshData();
   }
 
-  Future<void> saveProfile(String name, String email, String phone) async {
+  Future<void> saveProfile(String name, String email) async {
     if (!isAuthenticated.value) {
       requireAuthentication(route: AppRoutes.profile);
       return;
     }
     userName.value = name.trim();
     userEmail.value = email.trim();
-    userPhone.value = phone.trim();
-    await FoundUStorage.saveProfile(name.trim(), email.trim(), phone.trim());
+    await FoundUStorage.saveProfile(name.trim(), email.trim(), userPhone.value);
   }
 
   Future<void> addSetting({

@@ -31,7 +31,7 @@ class _LoginViewState extends State<LoginView> {
     if (!_formKey.currentState!.validate()) return;
     final email = _email.text.trim().toLowerCase();
     final isAdmin = DemoAuth.isAdmin(email, _password.text);
-    if (email == DemoAuth.adminEmail && !isAdmin) {
+    if (DemoAuth.isAdminEmail(email) && !isAdmin) {
       Get.find<FoundUController>().showMessage('Password admin tidak sesuai.');
       return;
     }
@@ -146,7 +146,7 @@ class _LoginViewState extends State<LoginView> {
                                 if (!email.contains('@')) {
                                   return 'Masukkan alamat email yang valid';
                                 }
-                                if (email != DemoAuth.adminEmail &&
+                                if (!DemoAuth.isAdminEmail(email) &&
                                     !email.endsWith('@mhs.unsoed.ac.id')) {
                                   return 'Gunakan email @mhs.unsoed.ac.id';
                                 }
@@ -263,7 +263,7 @@ class _LoginViewState extends State<LoginView> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Barang kembali, hati pun tenang.',
+                      'Laporkan dan Temukan Barangmu Kembali',
                       style: TextStyle(color: Colors.white70, fontSize: 13),
                     ),
                   ],

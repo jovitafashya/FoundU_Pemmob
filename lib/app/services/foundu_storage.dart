@@ -17,6 +17,8 @@ class FoundUStorage {
     _settings = await Hive.openBox<dynamic>('foundu_settings');
     _reports = await Hive.openBox<Map>('foundu_reports');
     _profile = await Hive.openBox<dynamic>('foundu_profile');
+    // Remove the old demo wallet from devices that already saved seed data.
+    await _items.delete('seed-wallet');
     if (_settings.get('demo_seeded') != true) {
       final samplePinPhoto = await _loadSamplePinPhoto();
       if (_items.isEmpty) {
@@ -33,14 +35,21 @@ class FoundUStorage {
     }
     for (final key in _items.keys.toList()) {
       final record = _items.get(key);
-      if (record == null || record['reporterEmail'] != null) continue;
+      if (record == null) continue;
       final migrated = Map<dynamic, dynamic>.from(record);
-      migrated['reporterEmail'] = switch (migrated['id']) {
-        'seed-pin' => 'qayla@mhs.unsoed.ac.id',
-        'seed-wallet' => 'admin@foundu.ac.id',
-        _ => '',
-      };
-      await _items.put(key, migrated);
+      var changed = false;
+      if (migrated['reporterEmail'] == null) {
+        migrated['reporterEmail'] = migrated['id'] == 'seed-pin'
+            ? 'qayla@mhs.unsoed.ac.id'
+            : '';
+        changed = true;
+      }
+      if (migrated['id'] == 'seed-pin' &&
+          migrated['description'] == 'Tulisan PSDM.') {
+        migrated['description'] = 'Pin tulisan PSDM';
+        changed = true;
+      }
+      if (changed) await _items.put(key, migrated);
     }
     if (_settings.get('categories') == null) {
       await _settings.put('categories', [
@@ -125,7 +134,7 @@ class FoundUStorage {
   static FoundItem _samplePin(Uint8List photoBytes) => FoundItem(
     id: 'seed-pin',
     name: 'Pin',
-    description: 'Tulisan PSDM.',
+    description: 'Pin tulisan PSDM',
     category: 'Aksesori',
     location: 'Kantin',
     pickupPoint: 'Pos Perpustakaan',
@@ -138,25 +147,7 @@ class FoundUStorage {
   );
 
   static Future<void> _seedItems(Uint8List pinPhoto) async {
-    final now = DateTime.now();
-    final sample = [
-      FoundItem(
-        id: 'seed-wallet',
-        name: 'dompet',
-        description: 'Dompet warna gelap ditemukan di area kampus.',
-        category: 'Lainnya',
-        location: 'Area kampus',
-        pickupPoint: 'Pos Gerbang Utama',
-        pickupAddress: 'Gerbang Utama Kampus',
-        reporter: 'Administrator',
-        whatsapp: 'Belum ditambahkan',
-        reporterEmail: 'admin@foundu.ac.id',
-        foundAt: now.subtract(const Duration(days: 1)),
-      ),
-      _samplePin(pinPhoto),
-    ];
-    for (final item in sample) {
-      await _items.put(item.id, item.toMap());
-    }
+    final pin = _samplePin(pinPhoto);
+    await _items.put(pin.id, pin.toMap());
   }
 }

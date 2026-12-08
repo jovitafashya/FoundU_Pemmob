@@ -16,12 +16,11 @@ class AdminModerationView extends GetView<FoundUController> {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 700;
         return ListView(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
           children: [
-            const SectionTitle(
-              'Laporan Moderasi',
+            const AdminSectionHeader(
+              title: 'Laporan Moderasi',
               subtitle: 'Daftar barang yang telah dilaporkan dan dimoderasi.',
-              accentUnderline: true,
             ),
             const SizedBox(height: 14),
             if (reports.isEmpty && isWide)

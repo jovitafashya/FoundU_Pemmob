@@ -12,10 +12,10 @@ class AdminDashboardView extends GetView<FoundUController> {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
     children: [
-      const SectionTitle(
-        'Ringkasan',
+      const AdminSectionHeader(
+        title: 'Ringkasan',
         subtitle: 'Pantau aktivitas dan data barang temuan kampus.',
       ),
       const SizedBox(height: 22),

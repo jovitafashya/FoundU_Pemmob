@@ -190,6 +190,16 @@ void main() {
     expect(find.text('Masuk ke Akun'), findsOneWidget);
     expect(find.text('Ingat saya'), findsNothing);
     expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Lupa password?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Silahkan hubungi administrator kampus melalui email foundu@admin.ac.id',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Mengerti'));
+    await tester.pumpAndSettle();
 
     await tester.pumpWidget(const GetMaterialApp(home: RegisterView()));
     await tester.pumpAndSettle();
@@ -213,7 +223,7 @@ void main() {
 
     await tester.enterText(
       find.byType(TextFormField).at(0),
-      'admin@foundu.ac.id',
+      'foundu@admin.ac.id',
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'admin123');
     await tester.tap(find.text('Masuk'));

@@ -101,11 +101,11 @@ class _RegisterViewState extends State<RegisterView> {
                               decoration: _decoration('Nama@mhs.unsoed.ac.id', Icons.mail_outline),
                               validator: (value) {
                                 final email = value?.trim().toLowerCase() ?? '';
+                                if (DemoAuth.isAdminEmail(email)) {
+                                  return 'Email ini khusus untuk akun admin';
+                                }
                                 if (!email.endsWith('@mhs.unsoed.ac.id')) {
                                   return 'Gunakan email kampus @mhs.unsoed.ac.id';
-                                }
-                                if (email == DemoAuth.adminEmail) {
-                                  return 'Email ini khusus untuk akun admin';
                                 }
                                 return null;
                               },

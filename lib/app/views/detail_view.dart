@@ -49,10 +49,7 @@ class DetailView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 28),
-                      Expanded(
-                        flex: 6,
-                        child: _information(controller, item),
-                      ),
+                      Expanded(flex: 6, child: _information(controller, item)),
                     ],
                   ),
                 ),
@@ -228,8 +225,61 @@ class DetailView extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       _claimAction(controller, item),
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: () => _showReportDialog(controller, item),
+          icon: const Icon(Icons.flag_outlined),
+          label: const Text('Laporkan informasi barang'),
+        ),
+      ),
     ],
   );
+
+  Future<void> _showReportDialog(
+    FoundUController controller,
+    FoundItem item,
+  ) async {
+    if (!controller.isAuthenticated.value) {
+      controller.requireAuthentication();
+      return;
+    }
+
+    final reasonController = TextEditingController();
+    final reason = await Get.dialog<String>(
+      StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Laporkan informasi barang'),
+          content: TextField(
+            controller: reasonController,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            onChanged: (_) => setDialogState(() {}),
+            decoration: const InputDecoration(
+              hintText: 'Jelaskan informasi yang perlu diperiksa',
+              alignLabelWithHint: true,
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Get.back(), child: const Text('Batal')),
+            FilledButton(
+              onPressed: reasonController.text.trim().isEmpty
+                  ? null
+                  : () => Get.back(result: reasonController.text.trim()),
+              child: const Text('Kirim keluhan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    reasonController.dispose();
+
+    if (reason == null) return;
+    await controller.reportItem(item, reason);
+    controller.showMessage('Keluhan berhasil dikirim ke admin.');
+  }
 
   Widget _detailField(IconData icon, String label, String value) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,5 +384,4 @@ class DetailView extends StatelessWidget {
       controller.showMessage('Aplikasi email tidak tersedia di perangkat ini.');
     }
   }
-
 }

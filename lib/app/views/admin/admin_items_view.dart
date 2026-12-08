@@ -13,10 +13,10 @@ class AdminItemsView extends GetView<FoundUController> {
   Widget build(BuildContext context) => Obx(() {
     final items = controller.items.toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
       children: [
-        const SectionTitle(
-          'Barang temuan',
+        const AdminSectionHeader(
+          title: 'Barang temuan',
           subtitle: 'Kelola status dan informasi barang yang dilaporkan.',
         ),
         const SizedBox(height: 20),

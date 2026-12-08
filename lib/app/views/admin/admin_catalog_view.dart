@@ -11,15 +11,15 @@ class AdminCatalogView extends GetView<FoundUController> {
 
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-        child: SectionTitle(
-          initialTab == 0 ? 'Kategori' : 'Titik Pengambilan',
+        child: AdminSectionHeader(
+          title: initialTab == 0 ? 'Kategori' : 'Titik Pengambilan',
           subtitle: initialTab == 0
               ? 'Kelola kategori barang temuan.'
               : 'Kelola lokasi pengambilan barang temuan.',
-          accentUnderline: true,
         ),
       ),
       Expanded(child: _CatalogList(isCategory: initialTab == 0)),

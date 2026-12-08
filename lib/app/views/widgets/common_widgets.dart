@@ -56,13 +56,9 @@ class BrandMark extends StatelessWidget {
 
 /// Header gelap yang dipakai bersama oleh seluruh halaman mahasiswa.
 class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const StudentAppBar({
-    super.key,
-    this.title = 'Barang temuan',
-    this.showProfileAction = true,
-  });
+  const StudentAppBar({super.key, this.title, this.showProfileAction = true});
 
-  final String title;
+  final String? title;
   final bool showProfileAction;
 
   @override
@@ -71,44 +67,73 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
+    final titleText = title;
     return AppBar(
-    titleSpacing: 12,
-    title: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const BrandMark(compact: true, inverse: false),
-        if (!compact) ...[
-          const SizedBox(width: 10),
-          Container(width: 1, height: 23, color: AppTheme.line),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppTheme.ink,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
+      titleSpacing: 12,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BrandMark(compact: true, inverse: false),
+          if (!compact && titleText != null && titleText.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            Container(width: 1, height: 23, color: AppTheme.line),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                titleText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppTheme.ink,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
-    ),
-    actions: [
-      if (showProfileAction)
-        IconButton(
-        tooltip: 'Profil',
-        onPressed: () => Get.find<FoundUController>().requireAuthentication(
-          route: AppRoutes.profile,
-        ),
-        icon: const Icon(Icons.account_circle_outlined, size: 25),
       ),
-      const SizedBox(width: 5),
-    ],
-  );
+      actions: [
+        if (showProfileAction)
+          IconButton(
+            tooltip: 'Profil',
+            onPressed: () => Get.find<FoundUController>().requireAuthentication(
+              route: AppRoutes.profile,
+            ),
+            icon: const Icon(Icons.account_circle_outlined, size: 25),
+          ),
+        const SizedBox(width: 5),
+      ],
+    );
   }
+}
+
+/// Panel header konsisten untuk tiap halaman pengelolaan admin.
+class AdminSectionHeader extends StatelessWidget {
+  const AdminSectionHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFEAE8FF), Color(0xFFE9F2FF)],
+      ),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Colors.white.withValues(alpha: .85)),
+    ),
+    child: SectionTitle(title, subtitle: subtitle, accentUnderline: true),
+  );
 }
 
 /// Judul halaman dengan subjudul opsional.

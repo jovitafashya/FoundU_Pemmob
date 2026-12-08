@@ -17,30 +17,24 @@ class _ProfileViewState extends State<ProfileView> {
   final _form = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _email;
-  late final TextEditingController _phone;
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: c.userName.value);
     _email = TextEditingController(text: c.userEmail.value);
-    _phone = TextEditingController(text: c.userPhone.value);
   }
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _phone.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const StudentAppBar(
-      title: 'Profil saya',
-      showProfileAction: false,
-    ),
+    appBar: const StudentAppBar(title: 'Profil saya', showProfileAction: false),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
@@ -79,16 +73,6 @@ class _ProfileViewState extends State<ProfileView> {
                       helperText: 'Email kampus digunakan untuk masuk.',
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Nomor WhatsApp',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                      hintText: '08xxxxxxxxxx',
-                    ),
-                  ),
                   const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
@@ -99,40 +83,11 @@ class _ProfileViewState extends State<ProfileView> {
                           return;
                         }
                         if (!_form.currentState!.validate()) return;
-                        await c.saveProfile(
-                          _name.text,
-                          _email.text,
-                          _phone.text,
-                        );
+                        await c.saveProfile(_name.text, _email.text);
                         c.showMessage('Profil berhasil diperbarui.');
                       },
                       icon: const Icon(Icons.save_outlined),
                       label: const Text('Simpan perubahan'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: AppTheme.lavender,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline_rounded, color: AppTheme.purple),
-                  SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      'Akun ini berjalan dalam mode demo. Pengubahan password belum tersedia.',
-                      style: TextStyle(
-                        color: AppTheme.ink,
-                        fontSize: 13,
-                        height: 1.45,
-                      ),
                     ),
                   ),
                 ],

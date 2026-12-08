@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/foundu_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import 'widgets/foundu_widgets.dart';
 import 'widgets/photo_picker_field.dart';
@@ -25,6 +26,7 @@ class ReportView extends StatefulWidget {
 
 class _ReportViewState extends State<ReportView> {
   final _key = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _foundLocation = TextEditingController();
@@ -33,6 +35,7 @@ class _ReportViewState extends State<ReportView> {
   Uint8List? _photoBytes;
   String? _category;
   String? _location;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -40,6 +43,7 @@ class _ReportViewState extends State<ReportView> {
     _description.dispose();
     _foundLocation.dispose();
     _customPickupLocation.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -48,19 +52,38 @@ class _ReportViewState extends State<ReportView> {
       c.requireAuthentication();
       return;
     }
-    if (!_key.currentState!.validate()) return;
-    await c.addItem(
-      name: _name.text,
-      description: _description.text,
-      category: _category!,
-      location: _foundLocation.text.trim(),
-      pickupPoint: _location == _customPickupPoint
-          ? _customPickupLocation.text.trim()
-          : _location!,
-      photoBytes: _photoBytes,
-    );
-    c.showMessage('Laporan barang berhasil disimpan. Terima kasih!');
-    Get.back();
+    if (_isSubmitting) return;
+    if (!_key.currentState!.validate()) {
+      c.showMessage('Lengkapi kolom wajib di bagian atas formulir.');
+      await _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await c.addItem(
+        name: _name.text,
+        description: _description.text,
+        category: _category!,
+        location: _foundLocation.text.trim(),
+        pickupPoint: _location == _customPickupPoint
+            ? _customPickupLocation.text.trim()
+            : _location!,
+        photoBytes: _photoBytes,
+      );
+      if (!mounted) return;
+      Get.offAllNamed(AppRoutes.home);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      c.showMessage('Laporan barang berhasil disimpan. Terima kasih!');
+    } catch (_) {
+      c.showMessage('Laporan gagal dikirim. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -71,6 +94,7 @@ class _ReportViewState extends State<ReportView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 610),
           child: ListView(
+            controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(18, 28, 18, 28),
             children: [
               Card(
@@ -176,7 +200,9 @@ class _ReportViewState extends State<ReportView> {
                                 (point) => DropdownMenuItem(
                                   value: point,
                                   child: Text(
-                                    point,
+                                    point == _customPickupPoint
+                                        ? 'Lainnya...'
+                                        : point,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -196,10 +222,13 @@ class _ReportViewState extends State<ReportView> {
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _customPickupLocation,
+                            autofocus: true,
                             decoration: const InputDecoration(
                               labelText: 'Titik pengambilan lainnya',
                               hintText: 'Ketik lokasi pengambilan',
-                              prefixIcon: Icon(Icons.edit_location_alt_outlined),
+                              prefixIcon: Icon(
+                                Icons.edit_location_alt_outlined,
+                              ),
                             ),
                             validator: (value) =>
                                 _location == _customPickupPoint &&
@@ -217,12 +246,21 @@ class _ReportViewState extends State<ReportView> {
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
-                            onPressed:
-                                c.categories.isEmpty
+                            onPressed: c.categories.isEmpty || _isSubmitting
                                 ? null
                                 : _submit,
-                            icon: const Icon(Icons.send_rounded),
-                            label: const Text('Kirim laporan'),
+                            icon: _isSubmitting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_rounded),
+                            label: Text(
+                              _isSubmitting ? 'Mengirim...' : 'Kirim laporan',
+                            ),
                           ),
                         ),
                       ],
