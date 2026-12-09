@@ -1,3 +1,3 @@
-// Barrel agar halaman dapat mengimpor komponen UI bersama dari satu tempat.
-export 'common_widgets.dart';
-export 'found_item_widgets.dart';
+// File barrel agar halaman dapat mengimpor widget umum dari satu lokasi.
+export 'common_widgets.dart'; // Mengekspor logo, header, judul, dan komponen umum lainnya.
+export 'found_item_widgets.dart'; // Mengekspor widget yang khusus menampilkan barang temuan.
