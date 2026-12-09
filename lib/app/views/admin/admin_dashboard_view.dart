@@ -6,8 +6,10 @@ import '../../theme/app_theme.dart';
 import '../widgets/foundu_widgets.dart';
 import 'admin_items_view.dart';
 
+// Halaman ringkasan admin: menampilkan angka penting dan beberapa barang terbaru.
 class AdminDashboardView extends GetView<FoundUController> {
   const AdminDashboardView({super.key, required this.onSeeAll});
+  // Callback ini dipanggil saat admin menekan tombol untuk membuka daftar lengkap.
   final VoidCallback onSeeAll;
 
   @override
@@ -26,12 +28,14 @@ class AdminDashboardView extends GetView<FoundUController> {
   );
 }
 
+// Bagian kartu angka ringkasan, seperti jumlah barang dan laporan aktif.
 class _DashboardStats extends StatelessWidget {
   const _DashboardStats({required this.controller});
   final FoundUController controller;
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    // Angka diambil dari controller supaya nilainya mengikuti data terbaru.
     final stats = [
       _StatData(
         'Total barang',
@@ -59,6 +63,7 @@ class _DashboardStats extends StatelessWidget {
       ),
     ];
 
+    // Susunan kartu menyesuaikan lebar layar: lebih banyak kolom di layar besar.
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth >= 900
@@ -84,6 +89,7 @@ class _DashboardStats extends StatelessWidget {
   });
 }
 
+// Bagian ini menampilkan maksimal lima barang paling awal dari daftar controller.
 class _RecentItems extends StatelessWidget {
   const _RecentItems({required this.controller, required this.onSeeAll});
   final FoundUController controller;
@@ -91,6 +97,7 @@ class _RecentItems extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    // Ambil lima barang untuk ringkasan; daftar lengkap tetap ada di halaman Barang.
     final recent = controller.items.take(5).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,6 +114,7 @@ class _RecentItems extends StatelessWidget {
                 ),
               ),
             ),
+            // Aksi tombol diserahkan ke halaman induk lewat callback onSeeAll.
             TextButton(onPressed: onSeeAll, child: const Text('Lihat semua')),
           ],
         ),
@@ -124,6 +132,7 @@ class _RecentItems extends StatelessWidget {
   });
 }
 
+// Tampilan satu kartu statistik: ikon, angka, dan nama statistiknya.
 class _StatCard extends StatelessWidget {
   const _StatCard({required this.stat});
   final _StatData stat;
@@ -178,6 +187,7 @@ class _StatCard extends StatelessWidget {
   );
 }
 
+// Menampung isi kartu statistik agar data dan tampilannya mudah dipisahkan.
 class _StatData {
   const _StatData(this.label, this.value, this.icon, this.color);
   final String label;

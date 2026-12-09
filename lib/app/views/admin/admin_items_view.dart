@@ -6,11 +6,13 @@ import '../../models/found_item.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/foundu_widgets.dart';
 
+// Halaman ini dipakai admin untuk melihat semua barang temuan yang tersimpan.
 class AdminItemsView extends GetView<FoundUController> {
   const AdminItemsView({super.key});
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    // Obx bikin daftar ikut diperbarui kalau data barang di controller berubah.
     final items = controller.items.toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
@@ -20,12 +22,14 @@ class AdminItemsView extends GetView<FoundUController> {
           subtitle: 'Kelola status dan informasi barang yang dilaporkan.',
         ),
         const SizedBox(height: 20),
+        // Kalau datanya masih kosong, kasih info supaya halaman tidak terlihat kosong.
         if (items.isEmpty)
           const EmptyState(
             title: 'Belum ada barang',
             subtitle: 'Laporan barang baru akan muncul di sini.',
           )
         else
+          // Kalau ada data, satu barang ditampilkan dalam satu kartu admin.
           for (final item in items)
             AdminItemTile(item: item, controller: controller),
       ],
@@ -33,6 +37,7 @@ class AdminItemsView extends GetView<FoundUController> {
   });
 }
 
+// Kartu ringkas untuk menampilkan satu barang beserta menu pengelolaannya.
 class AdminItemTile extends StatelessWidget {
   const AdminItemTile({
     super.key,
@@ -40,6 +45,7 @@ class AdminItemTile extends StatelessWidget {
     required this.controller,
   });
 
+  // Data barang dan controller diperlukan agar admin bisa mengubah status atau menghapusnya.
   final FoundItem item;
   final FoundUController controller;
 
@@ -51,6 +57,7 @@ class AdminItemTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Ikon kartu disesuaikan dengan kategori barang.
           Container(
             width: 52,
             height: 52,
@@ -91,11 +98,13 @@ class AdminItemTile extends StatelessWidget {
               ],
             ),
           ),
+          // Menu ini menyediakan aksi yang bisa dilakukan admin pada barang ini.
           PopupMenuButton<String>(
             tooltip: 'Kelola barang',
             icon: const Icon(Icons.more_horiz_rounded, color: AppTheme.muted),
             onSelected: (value) async {
               if (value == 'delete') {
+                // Minta konfirmasi dulu supaya barang tidak terhapus karena salah tekan.
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -113,8 +122,10 @@ class AdminItemTile extends StatelessWidget {
                     ],
                   ),
                 );
+                // Data baru dihapus kalau admin memilih tombol Hapus.
                 if (confirmed == true) await controller.deleteItem(item.id);
               } else {
+                // Pilihan status lain langsung diteruskan ke controller.
                 await controller.updateStatus(item, value);
               }
             },
@@ -131,6 +142,7 @@ class AdminItemTile extends StatelessWidget {
     ),
   );
 
+  // Memilih ikon berdasarkan kategori, dan memakai ikon kotak sebagai pilihan umum.
   IconData _iconFor(String category) => switch (category) {
     'Elektronik' => Icons.devices_outlined,
     'Dokumen' => Icons.badge_outlined,
