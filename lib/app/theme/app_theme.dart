@@ -1,132 +1,141 @@
-import 'package:flutter/material.dart'; // Mengakses ThemeData, Color, dan gaya komponen Flutter.
+import 'package:flutter/material.dart'; // Paket Flutter untuk mengatur warna dan tema.
 
-// Kumpulan warna dan gaya yang dipakai bersama oleh semua halaman FoundU.
+// Warna dan aturan tampilan yang dipakai bareng di halaman FoundU.
 abstract class AppTheme {
   static const purple = Color(
     0xFF5146D8,
-  ); // Warna utama tombol dan ikon FoundU.
+  ); // Ungu utama buat tombol, ikon, dan highlight.
   static const deepPurple = Color(
     0xFF25204A,
-  ); // Ungu gelap untuk teks atau latar aksen.
-  static const lavender = Color(0xFFF0EFFF); // Ungu muda untuk panel dan ikon.
-  static const ink = Color(0xFF1D2433); // Warna teks utama.
-  static const muted = Color(0xFF667085); // Warna teks keterangan.
+  ); // Ungu gelap buat teks atau aksen tertentu.
+  static const lavender = Color(
+    0xFFF0EFFF,
+  ); // Ungu muda buat latar panel dan ikon.
+  static const ink = Color(
+    0xFF1D2433,
+  ); // Warna teks yang paling sering dipakai.
+  static const muted = Color(
+    0xFF667085,
+  ); // Warna teks keterangan yang lebih lembut.
   static const green = Color(
     0xFF16866A,
-  ); // Warna status tersedia atau berhasil.
-  static const amber = Color(0xFFC47A12); // Warna status yang perlu perhatian.
-  static const blue = Color(0xFF3478C7); // Warna aksen biru.
-  static const line = Color(0xFFE6EAF0); // Warna garis batas komponen.
-  static const canvas = Color(0xFFF6F8FB); // Warna latar belakang halaman.
+  ); // Hijau buat status tersedia atau berhasil.
+  static const amber = Color(
+    0xFFC47A12,
+  ); // Kuning-oranye buat status perhatian.
+  static const blue = Color(0xFF3478C7); // Biru buat aksen tambahan.
+  static const line = Color(0xFFE6EAF0); // Warna garis pemisah dan border.
+  static const canvas = Color(0xFFF6F8FB); // Latar utama halaman yang abu muda.
 
   static ThemeData get light => ThemeData(
-    // Membentuk tema terang untuk seluruh aplikasi.
-    useMaterial3: true, // Aktifkan bentuk komponen Material 3.
+    // Atur gaya terang yang dipakai seluruh aplikasi.
+    useMaterial3: true, // Pakai gaya komponen Material 3.
     colorScheme: ColorScheme.fromSeed(
-      seedColor: purple, // Jadikan ungu FoundU sumber skema warna.
-      primary: purple, // Tetapkan warna utama untuk tombol dan fokus.
-      surface: Colors.white, // Gunakan putih untuk permukaan kartu dan dialog.
+      seedColor: purple, // Jadikan ungu FoundU dasar untuk warna turunannya.
+      primary: purple, // Pakai ungu untuk tombol utama dan elemen aktif.
+      surface: Colors.white, // Kartu dan dialog memakai latar putih.
     ),
-    scaffoldBackgroundColor:
-        canvas, // Terapkan latar abu-abu muda pada halaman.
+    scaffoldBackgroundColor: canvas, // Latar halaman pakai abu-abu muda.
     appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white, // Latar bar aplikasi.
-      foregroundColor: ink, // Warna teks dan ikon di AppBar.
-      surfaceTintColor: Colors.transparent, // Cegah tint otomatis Material 3.
-      elevation: 0, // Hilangkan bayangan bawaan AppBar.
+      backgroundColor: Colors.white, // Header aplikasi berlatar putih.
+      foregroundColor: ink, // Teks dan ikon header pakai warna teks utama.
+      surfaceTintColor:
+          Colors.transparent, // Hilangkan tint tambahan dari Material 3.
+      elevation: 0, // AppBar dibuat rata tanpa bayangan.
       shadowColor: Color(
         0x1225204A,
-      ), // Warna bayangan tipis jika elevation digunakan.
-      toolbarHeight: 64, // Tinggi standar header FoundU.
-      centerTitle: false, // Letakkan judul mulai dari sisi kiri.
+      ), // Warna bayangan kalau nanti elevation dipakai.
+      toolbarHeight: 64, // Atur tinggi header FoundU.
+      centerTitle: false, // Judul dimulai dari kiri, bukan di tengah.
       titleTextStyle: TextStyle(
-        color: ink, // Warna teks judul AppBar.
-        fontWeight: FontWeight.w700, // Tebalkan judul AppBar.
-        fontSize: 18, // Ukuran teks judul AppBar.
+        color: ink, // Judul header pakai warna teks utama.
+        fontWeight: FontWeight.w700, // Bikin judul lebih tegas.
+        fontSize: 18, // Ukuran teks judul header.
       ),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white, // Latar semua Card.
-      elevation: 0, // Hilangkan bayangan kartu agar tampilan ringan.
+      color: Colors.white, // Semua kartu memakai latar putih.
+      elevation: 0, // Hilangkan bayangan supaya kartu terlihat ringan.
       shadowColor: const Color(
         0x00000000,
-      ), // Jadikan bayangan kartu transparan.
-      margin: EdgeInsets
-          .zero, // Serahkan pengaturan jarak kartu ke layout pemanggil.
+      ), // Pastikan kartu tidak punya bayangan.
+      margin:
+          EdgeInsets.zero, // Jarak kartu diatur dari widget yang memakainya.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18), // Bulatkan sudut kartu.
+        borderRadius: BorderRadius.circular(18), // Bikin sudut kartu membulat.
         side: const BorderSide(
           color: line,
-        ), // Beri garis tepi tipis pada kartu.
+        ), // Tambahkan garis tipis di pinggir kartu.
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true, // Isi latar TextField dengan warna.
-      fillColor: Colors.white, // Warna latar kolom input.
+      filled: true, // Aktifkan warna latar buat kolom input.
+      fillColor: Colors.white, // Kolom input pakai latar putih.
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 15,
         vertical: 14,
-      ), // Jarak teks dari tepi input.
+      ), // Kasih ruang supaya teks tidak menempel ke pinggir kolom.
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13), // Bentuk sudut border dasar.
-        borderSide: const BorderSide(color: line), // Warna garis border dasar.
+        borderRadius: BorderRadius.circular(13), // Sudut kolom dibuat membulat.
+        borderSide: const BorderSide(
+          color: line,
+        ), // Garis kolom pakai warna netral.
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(
           13,
-        ), // Bentuk sudut saat input belum fokus.
+        ), // Bentuk kolom saat belum dipilih.
         borderSide: const BorderSide(
           color: line,
-        ), // Warna garis saat input belum fokus.
+        ), // Garis kolom sebelum dipilih.
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(
           13,
-        ), // Pertahankan bentuk sudut saat fokus.
+        ), // Sudut kolom tetap membulat saat dipilih.
         borderSide: const BorderSide(
           color: purple,
           width: 1.5,
-        ), // Tandai input aktif dengan garis ungu.
+        ), // Garis ungu menunjukkan kolom sedang aktif.
       ),
       hintStyle: const TextStyle(
         color: muted,
         fontSize: 14,
-      ), // Gaya teks petunjuk di dalam input.
+      ), // Atur tampilan teks petunjuk di kolom.
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white, // Latar navigasi bawah.
-      surfaceTintColor:
-          Colors.transparent, // Hilangkan tint otomatis pada navigasi.
-      indicatorColor: lavender, // Latar penanda tab yang sedang dipilih.
-      height: 68, // Tinggi bar navigasi bawah.
+      backgroundColor: Colors.white, // Bar navigasi bawah pakai latar putih.
+      surfaceTintColor: Colors.transparent, // Hilangkan tint bawaan Material 3.
+      indicatorColor: lavender, // Tab aktif ditandai latar ungu muda.
+      height: 68, // Atur tinggi bar navigasi.
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
-          // Sesuaikan warna dan ketebalan label berdasarkan tab terpilih.
+          // Bedakan tampilan label tab yang aktif dan yang lain.
           color: states.contains(WidgetState.selected)
               ? purple
-              : muted, // Ungu untuk tab aktif, abu-abu untuk tab lain.
-          fontSize: 10, // Ukuran label navigasi.
+              : muted, // Tab aktif ungu, tab lain pakai warna sekunder.
+          fontSize: 10, // Ukuran teks label tab.
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
-              : FontWeight.w500, // Tab aktif lebih tebal daripada tab lainnya.
+              : FontWeight.w500, // Label tab aktif dibuat lebih tebal.
         ),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        // Atur tampilan semua FilledButton.
-        backgroundColor: purple, // Latar tombol utama.
-        foregroundColor: Colors.white, // Warna teks dan ikon tombol.
+        // Samakan tampilan semua tombol utama.
+        backgroundColor: purple, // Tombol utama pakai ungu FoundU.
+        foregroundColor: Colors.white, // Teks dan ikon tombol pakai putih.
         minimumSize: const Size(
           48,
           48,
-        ), // Ukuran minimal area tombol agar mudah ditekan.
+        ), // Biar tombol tetap cukup besar buat ditekan.
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(13),
-        ), // Bentuk sudut tombol.
+        ), // Sudut tombol dibuat membulat.
         textStyle: const TextStyle(
           fontWeight: FontWeight.w700,
-        ), // Tebalkan label tombol.
+        ), // Tebalkan tulisan di tombol.
       ),
     ),
   );

@@ -1,18 +1,18 @@
-import 'package:get/get.dart'; // GetX menyediakan registrasi dependency yang bisa dipakai lintas halaman.
+import 'package:get/get.dart'; // GetX dipakai buat mengatur controller dan dependency.
 
-import '../controllers/foundu_controller.dart'; // Controller utama untuk akun dan data barang.
+import '../controllers/foundu_controller.dart'; // Ini controller utama untuk akun dan barang.
 
-/// Mendaftarkan controller bersama sebelum route aplikasi dibuka.
+/// Di sini controller utama disiapkan sebelum halaman aplikasi dibuka.
 class AppBinding extends Bindings {
   @override
   void dependencies() {
-    // Dipanggil GetX sebelum halaman awal dibangun.
+    // GetX menjalankan bagian ini sebelum membuat halaman awal.
     if (!Get.isRegistered<FoundUController>()) {
-      // Cegah controller terdaftar dua kali.
+      // Cek dulu supaya controller tidak dibuat dua kali.
       Get.put(
         FoundUController(),
         permanent: true,
-      ); // Buat satu controller global dan jangan hapus saat pindah route.
+      ); // Simpan satu controller yang tetap dipakai saat pindah halaman.
     }
   }
 }

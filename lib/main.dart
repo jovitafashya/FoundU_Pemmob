@@ -1,89 +1,97 @@
-import 'package:flutter/material.dart'; // Widget dasar dan fungsi untuk menjalankan aplikasi Flutter.
-import 'package:get/get.dart'; // Navigasi halaman dan pengelolaan dependency aplikasi.
-import 'package:hive_flutter/hive_flutter.dart'; // Inisialisasi penyimpanan Hive di Flutter Web.
+import 'package:flutter/material.dart'; // Paket utama buat menyusun tampilan aplikasi.
+import 'package:get/get.dart'; // GetX dipakai buat navigasi dan mengakses controller.
+import 'package:hive_flutter/hive_flutter.dart'; // Hive dipakai buat menyimpan data secara lokal.
 
-import 'app/bindings/app_binding.dart'; // Mendaftarkan controller global.
-import 'app/routes/app_pages.dart'; // Daftar pasangan route dan halaman aplikasi.
-import 'app/routes/app_routes.dart'; // Konstanta nama route.
-import 'app/theme/app_theme.dart'; // Tema visual aplikasi.
-import 'app/services/foundu_storage.dart'; // Fungsi penyimpanan data lokal.
-import 'app/views/startup_view.dart'; // Tampilan selama inisialisasi berlangsung.
+import 'app/bindings/app_binding.dart'; // Daftarkan controller sebelum halaman dipakai.
+import 'app/routes/app_pages.dart'; // Hubungkan nama route dengan halaman yang dibuka.
+import 'app/routes/app_routes.dart'; // Simpan nama route supaya konsisten di aplikasi.
+import 'app/theme/app_theme.dart'; // Pakai warna dan gaya yang sama di setiap halaman.
+import 'app/services/foundu_storage.dart'; // Akses fungsi untuk membaca dan menyimpan data lokal.
+import 'app/views/startup_view.dart'; // Tampilkan layar sementara saat data disiapkan.
 
 /// Tampilkan layar pembuka selagi plugin dan penyimpanan lokal disiapkan.
 void main() {
-  WidgetsFlutterBinding.ensureInitialized(); // Siapkan Flutter sebelum plugin digunakan.
-  runApp(const FoundUBootstrap()); // Mulai aplikasi dari widget bootstrap.
+  WidgetsFlutterBinding.ensureInitialized(); // Siapkan Flutter dulu sebelum plugin dipanggil.
+  runApp(const FoundUBootstrap()); // Mulai aplikasi dari layar persiapan.
 }
 
 class FoundUBootstrap extends StatefulWidget {
   const FoundUBootstrap({
     super.key,
-  }); // Terima key opsional dari framework Flutter.
+  }); // Key ini membantu Flutter mengenali widget saat diperbarui.
 
   @override
-  State<FoundUBootstrap> createState() => _FoundUBootstrapState(); // Buat state untuk status persiapan aplikasi.
+  State<FoundUBootstrap> createState() => _FoundUBootstrapState(); // Pasangkan widget dengan state loading-nya.
 }
 
 class _FoundUBootstrapState extends State<FoundUBootstrap> {
-  bool _ready = false; // Penanda bahwa penyimpanan telah siap.
-  String? _error; // Pesan jika persiapan aplikasi gagal.
+  bool _ready = false; // Jadi true kalau persiapan data sudah selesai.
+  String? _error; // Menyimpan pesan kalau proses persiapan gagal.
 
   @override
   void initState() {
-    super.initState(); // Jalankan inisialisasi bawaan State.
-    _initialize(); // Mulai membuka Hive saat layar awal dibuat.
+    super.initState(); // Jalankan proses bawaan dari State.
+    _initialize(); // Mulai siapkan Hive sejak layar pertama dibuat.
   }
 
   Future<void> _initialize() async {
-    // Persiapkan database lokal sebelum membuka halaman utama.
+    // Siapkan penyimpanan lokal sebelum halaman utama dibuka.
     setState(
       () => _error = null,
-    ); // Bersihkan pesan error dari percobaan sebelumnya.
+    ); // Hapus pesan error lama sebelum mencoba lagi.
     try {
-      await Hive.initFlutter(); // Aktifkan Hive untuk platform yang sedang dijalankan.
-      await FoundUStorage.init(); // Buka box Hive dan siapkan data awal.
+      await Hive.initFlutter(); // Hubungkan Hive ke platform yang sedang dijalankan.
+      await FoundUStorage.init(); // Buka tempat penyimpanan dan siapkan data FoundU.
       if (mounted) {
         setState(
           () => _ready = true,
-        ); // Pindah ke aplikasi utama jika widget masih aktif.
+        ); // Tampilkan aplikasi utama kalau widget-nya masih aktif.
       }
     } catch (error) {
       if (mounted) {
         setState(
           () => _error = error.toString(),
-        ); // Simpan error agar layar awal dapat menampilkan pesan.
+        ); // Simpan error supaya bisa ditampilkan di layar awal.
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_ready) return const MyApp(); // Tampilkan aplikasi setelah seluruh persiapan selesai.
+    if (_ready) {
+      return const MyApp(); // Kalau data sudah siap, lanjut ke aplikasi utama.
+    }
     return MaterialApp(
-      debugShowCheckedModeBanner: false, // Hilangkan banner debug.
-      theme: AppTheme.light, // Gunakan tema warna FoundU.
+      debugShowCheckedModeBanner: false, // Sembunyikan label debug Flutter.
+      theme: AppTheme
+          .light, // Samakan tampilan layar persiapan dengan tema FoundU.
       home: StartupView(
         error: _error,
         onRetry: _initialize,
-      ), // Tampilkan loading atau tombol coba ulang.
+      ), // Tampilkan loading, atau tombol coba ulang kalau ada error.
     );
   }
 }
 
 /// Widget akar: tema, binding awal, dan route aplikasi.
 class MyApp extends StatelessWidget {
-  const MyApp({super.key}); // Akar aplikasi utama tidak menyimpan state lokal.
+  const MyApp({
+    super.key,
+  }); // Widget utama ini tidak perlu menyimpan state sendiri.
 
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      // Konfigurasi ini jadi akar halaman dan navigasi aplikasi.
       title: 'FoundU — Lost & Found UNSOED',
-      debugShowCheckedModeBanner: false, // Hilangkan penanda debug Flutter.
-      theme: AppTheme.light, // Terapkan tema konsisten pada semua halaman.
+      debugShowCheckedModeBanner: false, // Sembunyikan label debug Flutter.
+      theme: AppTheme.light, // Terapkan tema yang sama ke semua halaman.
       initialBinding:
-          AppBinding(), // Daftarkan controller sebelum route dimuat.
-      initialRoute: AppRoutes.home, // Buka daftar barang sebagai halaman awal.
-      getPages: AppPages.pages, // Pasang daftar navigasi GetX.
+          AppBinding(), // Siapkan controller sebelum halaman pertama dibuat.
+      initialRoute:
+          AppRoutes.home, // Mulai aplikasi dari halaman barang temuan.
+      getPages:
+          AppPages.pages, // Beri tahu GetX halaman apa saja yang bisa dibuka.
     );
   }
 }

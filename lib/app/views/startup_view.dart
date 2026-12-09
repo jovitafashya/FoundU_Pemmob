@@ -1,49 +1,49 @@
-import 'package:flutter/material.dart'; // Menyediakan komponen layout dan kontrol Flutter.
+import 'package:flutter/material.dart'; // Paket Flutter buat nyusun tampilan ini.
 
-import '../theme/app_theme.dart'; // Mengambil warna dan gaya utama FoundU.
-import 'widgets/foundu_widgets.dart'; // Menggunakan logo yang dipakai bersama aplikasi.
+import '../theme/app_theme.dart'; // Ambil warna yang sudah dipakai di aplikasi.
+import 'widgets/foundu_widgets.dart'; // Pakai logo FoundU yang sama dengan halaman lain.
 
 class StartupView extends StatelessWidget {
   const StartupView({
     super.key,
     required this.error,
     required this.onRetry,
-  }); // Menerima status error dan aksi coba ulang.
+  }); // Terima info error dan fungsi buat mencoba lagi.
 
-  final String?
-  error; // Null berarti loading; berisi pesan jika inisialisasi gagal.
-  final VoidCallback onRetry; // Fungsi untuk mengulang persiapan penyimpanan.
+  final String? error; // Kalau null berarti masih loading; kalau ada teks berarti proses gagal.
+  final VoidCallback onRetry; // Dipanggil saat tombol Coba lagi ditekan.
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    // Kerangka layar pembuka sebelum aplikasi siap.
+    // Tampilkan layar sementara selagi aplikasi menyiapkan data.
     body: Center(
-      // Pusatkan panel startup di layar.
+      // Posisikan isi layar pembuka di tengah.
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           maxWidth: 380,
-        ), // Batasi lebar isi di layar besar.
+        ), // Biar isi tidak terlalu melebar di layar besar.
         child: Padding(
-          // Beri jarak agar konten tidak menempel ke tepi.
-          padding: const EdgeInsets.all(24), // Beri ruang di sekeliling isi.
+          // Kasih jarak supaya konten tidak menempel ke pinggir layar.
+          padding: const EdgeInsets.all(24), // Jaraknya sama di setiap sisi.
           child: Column(
-            // Susun ikon, logo, pesan, dan aksi secara vertikal.
-            mainAxisSize: MainAxisSize.min, // Tinggi kolom menyesuaikan isi.
+            // Susun ikon, logo, pesan, lalu tombol dari atas ke bawah.
+            mainAxisSize:
+                MainAxisSize.min, // Tinggi kolom cukup mengikuti isinya.
             children: [
               Container(
-                width: 72, // Lebar kotak ikon pencarian.
-                height: 72, // Tinggi kotak ikon pencarian.
+                width: 72, // Lebar kotak ikon.
+                height: 72, // Tinggi kotak ikon.
                 decoration: BoxDecoration(
-                  color: AppTheme
-                      .lavender, // Latar ikon menggunakan warna lavender.
+                  color:
+                      AppTheme.lavender, // Pakai ungu muda sebagai latar ikon.
                   borderRadius: BorderRadius.circular(
                     22,
-                  ), // Bulatkan sudut kotak ikon.
+                  ), // Bikin sudut kotak ikon lebih lembut.
                 ),
                 child: const Icon(
-                  Icons.manage_search_rounded, // Ikon pencarian untuk identitas FoundU.
-                  color: AppTheme.purple, // Warna ikon utama.
-                  size: 36, // Ukuran ikon.
+                  Icons.manage_search_rounded, // Ikonnya menggambarkan pencarian barang.
+                  color: AppTheme.purple, // Gunakan ungu utama FoundU.
+                  size: 36, // Atur ukuran ikonnya.
                 ),
               ),
               const SizedBox(height: 18), // Jarak ikon dari logo.
@@ -55,43 +55,49 @@ class StartupView extends StatelessWidget {
                 error == null
                     ? 'Menyiapkan ruang temuan kampus…'
                     : 'FoundU belum dapat dibuka',
-                textAlign: TextAlign.center, // Pusatkan pesan status.
+                textAlign:
+                    TextAlign.center, // Biar pesan status tetap rapi di tengah.
                 style: const TextStyle(
-                  color: AppTheme.ink, // Warna teks utama.
-                  fontSize: 15, // Ukuran pesan status.
-                  fontWeight: FontWeight.w700, // Tebalkan pesan utama.
+                  color: AppTheme.ink, // Pakai warna teks utama.
+                  fontSize: 15, // Atur ukuran pesan status.
+                  fontWeight:
+                      FontWeight.w700, // Tebalkan supaya pesan mudah terlihat.
                 ),
               ),
-              const SizedBox(height: 8), // Jarak pesan utama dari keterangan.
+              const SizedBox(
+                height: 8,
+              ), // Kasih jarak antara judul dan penjelasannya.
               Text(
                 error == null
                     ? 'Data lokal sedang disiapkan. Sebentar ya.'
                     : 'Periksa penyimpanan browser, lalu coba lagi.',
-                textAlign: TextAlign.center, // Pusatkan penjelasan tambahan.
+                textAlign: TextAlign.center, // Letakkan penjelasan di tengah.
                 style: const TextStyle(
                   color: AppTheme.muted,
                   height: 1.5,
-                ), // Warna sekunder dan jarak antarbaris.
+                ), // Pakai warna lembut dan jarak baris yang nyaman dibaca.
               ),
               const SizedBox(
                 height: 22,
-              ), // Jarak keterangan dari indikator atau tombol.
-              if (error == null) // Tampilkan spinner selama proses persiapan belum gagal.
+              ), // Pisahkan penjelasan dari indikator atau tombol.
+              if (error ==
+                  null) // Kalau belum ada error, tampilkan tanda loading.
                 const SizedBox(
-                  width: 22, // Lebar indikator loading.
-                  height: 22, // Tinggi indikator loading.
+                  width: 22, // Lebar lingkaran loading.
+                  height: 22, // Tinggi lingkaran loading.
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                  ), // Tunjukkan proses sedang berjalan.
+                  ), // Biar pengguna tahu prosesnya masih berjalan.
                 )
-              else // Tampilkan tombol jika pengguna perlu mencoba lagi.
+              else // Kalau proses gagal, kasih pilihan untuk mencoba lagi.
                 FilledButton.icon(
-                  onPressed:
-                      onRetry, // Jalankan ulang inisialisasi ketika ditekan.
+                  onPressed: onRetry, // Jalankan ulang proses persiapannya.
                   icon: const Icon(
                     Icons.refresh_rounded,
-                  ), // Ikon untuk aksi percobaan ulang.
-                  label: const Text('Coba lagi'), // Label tombol.
+                  ), // Tampilkan ikon refresh pada tombol.
+                  label: const Text(
+                    'Coba lagi',
+                  ), // Teks tombol yang dibaca pengguna.
                 ),
             ],
           ),

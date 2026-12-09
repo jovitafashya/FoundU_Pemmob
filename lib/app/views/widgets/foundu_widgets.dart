@@ -1,3 +1,3 @@
-// File barrel agar halaman dapat mengimpor widget umum dari satu lokasi.
-export 'common_widgets.dart'; // Mengekspor logo, header, judul, dan komponen umum lainnya.
-export 'found_item_widgets.dart'; // Mengekspor widget yang khusus menampilkan barang temuan.
+// File ini jadi pintasan supaya halaman bisa import widget dari satu tempat.
+export 'common_widgets.dart'; // Isinya logo, header, judul, dan widget umum.
+export 'found_item_widgets.dart'; // Isinya widget untuk kartu dan gambar barang.
